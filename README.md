@@ -207,7 +207,7 @@ $title = $dom->findOne('#title');
 
 if ($title) {
     // Изменяем содержимое
-    $dom->setInnerText($title, 'Новый заголовок');
+    $title->text('Новый заголовок');
 }
 
 echo $dom->outer();
@@ -226,7 +226,7 @@ $dom = new wbDom('<ul>
 $items = $dom->findAll('li');
 
 foreach ($items as $index => $item) {
-    $dom->setInnerText($item, "Элемент " . ($index + 1));
+    $item->text("Элемент " . ($index + 1));
 }
 ```
 
@@ -245,21 +245,84 @@ $dom->replace($element, '<section class="new-content">Новое содержи�
 echo $dom->outer();
 ```
 
-### setInnerHtml() - установка HTML содержимого
+### html() - получение и установка HTML содержимого
+
+Метод `html()` может использоваться для получения HTML содержимого (без параметров) или для его установки (с параметром).
+
+**Получение HTML содержимого:**
+
+```php
+$dom = new wbDom('<div id="container"><h2>Заголовок</h2><p>Текст</p></div>');
+
+$container = $dom->findOne('#container');
+
+// Получаем HTML содержимое (без параметров)
+$innerHtml = $container->html();
+echo $innerHtml;
+// Вывод: <h2>Заголовок</h2><p>Текст</p>
+
+// Для WbNodeList объединяет HTML всех элементов
+$items = $dom->find('p');
+$combinedHtml = $items->html();
+echo $combinedHtml;
+// Вывод: <p>Текст</p>
+```
+
+**Установка HTML содержимого:**
 
 ```php
 $dom = new wbDom('<div id="container"></div>');
 
 $container = $dom->findOne('#container');
 
-// Устанавливаем HTML содержимое
-$dom->setInnerHtml($container, '<h2>Заголовок</h2><p>Текст параграфа</p>');
+// Устанавливаем HTML содержимое (со строкой)
+$container->html('<h2>Заголовок</h2><p>Текст параграфа</p>');
 
 echo $dom->outer();
 // Вывод: <div id="container"><h2>Заголовок</h2><p>Текст параграфа</p></div>
 ```
 
-### setInnerText() - установка текстового содержимого
+Метод `html()` также поддерживает установку содержимого из элементов, объектов wbDom или WbNodeList:
+
+```php
+// Установка из другого элемента
+$source = $dom->findOne('#source');
+$container->html($source);
+
+// Установка из объекта wbDom
+$otherDom = new wbDom('<section>Контент</section>');
+$container->html($otherDom);
+
+// Установка из WbNodeList
+$items = $dom->find('.item');
+$container->html($items);
+```
+
+### text() - получение и установка текстового содержимого
+
+Метод `text()` может использоваться для получения текстового содержимого (без параметров) или для его установки (с параметром).
+
+**Получение текстового содержимого:**
+
+```php
+$dom = new wbDom('<div id="content">Начало <strong>жирный</strong> конец</div>');
+
+$content = $dom->findOne('#content');
+
+// Получаем текстовое содержимое (без параметров)
+// Извлекает только текст, без HTML тегов
+$text = $content->text();
+echo $text;
+// Вывод: Начало жирный конец
+
+// Для WbNodeList объединяет текст всех элементов
+$items = $dom->find('strong');
+$combinedText = $items->text();
+echo $combinedText;
+// Вывод: жирный
+```
+
+**Установка текстового содержимого:**
 
 ```php
 $dom = new wbDom('<div id="message"></div>');
@@ -267,10 +330,63 @@ $dom = new wbDom('<div id="message"></div>');
 $message = $dom->findOne('#message');
 
 // Устанавливаем текстовое содержимое (HTML будет экранирован)
-$dom->setInnerText($message, '<script>alert("XSS")</script>');
+$message->text('<script>alert("XSS")</script>');
 
 echo $dom->outer();
 // Вывод: <div id="message">&lt;script&gt;alert("XSS")&lt;/script&gt;</div>
+```
+
+Метод `text()` также поддерживает установку текста из элементов, объектов wbDom или WbNodeList (извлекается только текст без HTML тегов):
+
+```php
+// Установка текста из другого элемента
+$source = $dom->findOne('#source');
+$message->text($source); // Извлекает только текст из #source
+
+// Установка текста из объекта wbDom
+$otherDom = new wbDom('<section>Текст <strong>контента</strong></section>');
+$message->text($otherDom); // Результат: "Текст контента"
+
+// Установка текста из WbNodeList
+$items = $dom->find('.item');
+$message->text($items); // Объединяет текст всех элементов
+```
+
+### outer() - получение полного HTML элемента
+
+Метод `outer()` возвращает полный HTML элемента, включая сам тег и все его атрибуты.
+
+```php
+$dom = new wbDom('<div id="container" class="box"><h2>Заголовок</h2><p>Текст</p></div>');
+
+$container = $dom->findOne('#container');
+
+// Получаем полный HTML элемента (включая сам тег)
+$fullHtml = $container->outer();
+echo $fullHtml;
+// Вывод: <div id="container" class="box"><h2>Заголовок</h2><p>Текст</p></div>
+
+// Для WbNodeList объединяет outer HTML всех элементов
+$items = $dom->find('p');
+$combinedOuter = $items->outer();
+echo $combinedOuter;
+// Вывод: <p>Текст</p>
+```
+
+**Отличие от `html()`:**
+- `outer()` - возвращает полный HTML элемента **включая сам тег** и атрибуты
+- `html()` - возвращает только **внутреннее содержимое** элемента (без самого тега)
+
+```php
+$dom = new wbDom('<div id="box" class="container">Контент</div>');
+
+$box = $dom->findOne('#box');
+
+$outerHtml = $box->outer();
+// Результат: <div id="box" class="container">Контент</div>
+
+$innerHtml = $box->html();
+// Результат: Контент
 ```
 
 ## Условия (if/else)
@@ -731,7 +847,7 @@ $dom = new wbDom($html);
 // Находим элементы и модифицируем их
 $title = $dom->findOne('h1');
 if ($title) {
-    $dom->setInnerText($title, 'Новый заголовок');
+    $title->text('Новый заголовок');
 }
 
 $links = $dom->findAll('a');
@@ -829,7 +945,7 @@ $dom = new wbDom('<div>Контент</div>');
 $element = $dom->findOne('#nonexistent');
 if ($element) {
     // Элемент найден
-    $dom->setInnerText($element, 'Новый текст');
+    $element->text('Новый текст');
 } else {
     // Элемент не найден
     echo "Элемент не найден";
@@ -854,7 +970,7 @@ $dom->vars('user.name', 'Иван');
 1. **Используйте fromFile() для больших шаблонов** - это улучшает читаемость кода
 2. **Кешируйте экземпляры wbDom** - если шаблон используется многократно
 3. **Проверяйте существование элементов** - перед модификацией
-4. **Используйте setInnerText() для пользовательского ввода** - для защиты от XSS
+4. **Используйте text() для пользовательского ввода** - для защиты от XSS
 5. **Группируйте переменные** - используйте вложенные массивы для организации данных
 6. **Используйте условия эффективно** - избегайте сложных вложенных условий
 
@@ -870,8 +986,6 @@ $dom->vars('user.name', 'Иван');
 | `findOne($selector)` | Находит первый элемент | `WbElement\|null` |
 | `findAll($selector)` | Находит все элементы | `array` |
 | `replace($element, $replacement)` | Заменяет элемент | `bool` |
-| `setInnerHtml($element, $content)` | Устанавливает HTML | `bool` |
-| `setInnerText($element, $content)` | Устанавливает текст | `bool` |
 | `vars($path, $value)` | Устанавливает/получает переменную | `mixed\|$this` |
 | `fetch($data)` | Добавляет данные | `$this` |
 | `outer()` | Возвращает полный HTML | `string` |

@@ -20,10 +20,9 @@
                     <li><a href="#installation" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/installation.svg'; ?>Установка</a></li>
                     <li><a href="#quick-start" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/quick-start.svg'; ?>Быстрый старт</a></li>
                     <li><a href="#variables" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/variables.svg'; ?>Работа с переменными</a></li>
-                    <li><a href="#dom-manipulation" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/dom-manipulation.svg'; ?>Поиск элементов</a></li>
-                    <li><a href="#modification" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/modification.svg'; ?>Модификация элементов</a></li>
+                    <li><a href="#dom-work" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/dom-manipulation.svg'; ?>Работа с DOM</a></li>
                     <li><a href="#conditions" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/conditions.svg'; ?>Условия</a></li>
-                    <li><a href="#loops" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/conditions.svg'; ?>Циклы</a></li>
+                    <li><a href="#loops" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/loops.svg'; ?>Циклы</a></li>
                     <li><a href="#attributes" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/attributes.svg'; ?>Работа с атрибутами</a></li>
                     <li><a href="#output" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/output.svg'; ?>Методы вывода</a></li>
                     <li><a href="#custom-tags" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/custom-tags.svg'; ?>Кастомные теги</a></li>
@@ -278,8 +277,28 @@ echo $dom->outer();</code></div>
                 </div>
             </div>
 
-            <div id="dom-manipulation" class="hidden">
-                <h2 class="text-3xl font-bold mb-4 text-slate-900">Поиск элементов (DOM-манипуляции)</h2>
+            <div id="dom-work" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Работа с DOM</h2>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md mb-6">
+                    <p class="text-sm text-blue-700">
+                        <strong>💡 Работа с DOM:</strong> wbDom предоставляет полный набор методов для работы с DOM-структурой, 
+                        включая поиск элементов, фильтрацию, обход дерева и модификацию элементов. Все методы совместимы с jQuery API.
+                    </p>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-900">Содержание раздела:</h3>
+                    <ul class="list-disc ml-6 space-y-2 text-slate-700">
+                        <li><a href="#dom-search" class="text-blue-600 hover:text-blue-800 underline">Поиск элементов</a></li>
+                        <li><a href="#dom-filtering" class="text-blue-600 hover:text-blue-800 underline">Фильтрация элементов</a></li>
+                        <li><a href="#dom-traversal" class="text-blue-600 hover:text-blue-800 underline">Обход DOM-дерева</a></li>
+                        <li><a href="#dom-modification" class="text-blue-600 hover:text-blue-800 underline">Модификация элементов</a></li>
+                    </ul>
+                </div>
+
+                <div id="dom-search" class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-900">Поиск элементов</h3>
                 
                 <div class="space-y-6">
                     <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
@@ -313,7 +332,7 @@ $title = $dom->findOne('#title');
 
 if ($title) {
     // Изменяем содержимое
-    $dom->setInnerText($title, 'Новый заголовок');
+    $title->text('Новый заголовок');
 }
 
 echo $dom->outer();</code></div>
@@ -332,14 +351,499 @@ echo $dom->outer();</code></div>
 $items = $dom->findAll('li');
 
 foreach ($items as $index => $item) {
-    $dom->setInnerText($item, "Элемент " . ($index + 1));
+    $item->text("Элемент " . ($index + 1));
 }</code></div>
                     </div>
+                    </div>
                 </div>
-            </div>
 
-            <div id="modification" class="hidden">
-                <h2 class="text-3xl font-bold mb-4 text-slate-900">Модификация элементов</h2>
+                <div id="dom-filtering" class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-900">Фильтрация элементов</h3>
+                
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md mb-6">
+                        <p class="text-sm text-blue-700">
+                            <strong>💡 Фильтрация:</strong> wbDom поддерживает полный набор методов фильтрации из jQuery API. 
+                            Методы фильтрации работают с коллекциями элементов (WbNodeList) и позволяют сужать набор совпавших элементов 
+                            по различным критериям.
+                        </p>
+                    </div>
+                
+                    <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">eq() - элемент по индексу</h3>
+                        <p class="mb-3 text-slate-700">Сужает набор элементов до элемента с указанным индексом (отрицательные индексы отсчитываются с конца).</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;li&gt;Первый&lt;/li&gt;
+    &lt;li&gt;Второй&lt;/li&gt;
+    &lt;li&gt;Третий&lt;/li&gt;
+&lt;/ul&gt;');
+
+$items = $dom->find('li');
+$first = $items->eq(0);  // Первый элемент
+$last = $items->eq(-1); // Последний элемент
+
+echo $first->text(); // Вывод: Первый
+echo $last->text();  // Вывод: Третий</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">first() - первый элемент</h3>
+                        <p class="mb-3 text-slate-700">Сужает набор элементов до первого элемента в наборе.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p class="text"&gt;Первый параграф&lt;/p&gt;
+    &lt;p class="text"&gt;Второй параграф&lt;/p&gt;
+&lt;/div&gt;');
+
+$paragraphs = $dom->find('.text');
+$first = $paragraphs->first();
+
+echo $first->text(); // Вывод: Первый параграф</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">last() - последний элемент</h3>
+                        <p class="mb-3 text-slate-700">Сужает набор элементов до последнего элемента в наборе.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;li&gt;Элемент 1&lt;/li&gt;
+    &lt;li&gt;Элемент 2&lt;/li&gt;
+    &lt;li&gt;Элемент 3&lt;/li&gt;
+&lt;/ul&gt;');
+
+$items = $dom->find('li');
+$last = $items->last();
+
+echo $last->text(); // Вывод: Элемент 3</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">filter() - фильтрация по селектору или функции</h3>
+                        <p class="mb-3 text-slate-700">Сужает набор элементов до тех, которые соответствуют селектору или проходят тест функции.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p class="active"&gt;Активный&lt;/p&gt;
+    &lt;p class="inactive"&gt;Неактивный&lt;/p&gt;
+    &lt;p class="active"&gt;Активный 2&lt;/p&gt;
+&lt;/div&gt;');
+
+$paragraphs = $dom->find('p');
+
+// Фильтрация по селектору
+$active = $paragraphs->filter('.active');
+
+// Фильтрация по функции
+$filtered = $paragraphs->filter(function($index, $element) {
+    return strpos($element->text(), 'Активный') !== false;
+});
+
+echo $active->count(); // Вывод: 2</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">not() - исключение элементов</h3>
+                        <p class="mb-3 text-slate-700">Удаляет элементы из набора совпавших элементов.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p class="visible"&gt;Видимый&lt;/p&gt;
+    &lt;p class="hidden"&gt;Скрытый&lt;/p&gt;
+    &lt;p class="visible"&gt;Видимый 2&lt;/p&gt;
+&lt;/div&gt;');
+
+$paragraphs = $dom->find('p');
+$visible = $paragraphs->not('.hidden');
+
+echo $visible->count(); // Вывод: 2</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">has() - элементы с потомками</h3>
+                        <p class="mb-3 text-slate-700">Сужает набор элементов до тех, которые имеют потомка, соответствующего селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;div class="container"&gt;
+        &lt;span class="badge"&gt;Новое&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class="container"&gt;
+        &lt;p&gt;Текст&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/div&gt;');
+
+$containers = $dom->find('.container');
+$withBadge = $containers->has('.badge');
+
+echo $withBadge->count(); // Вывод: 1</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">is() - проверка соответствия</h3>
+                        <p class="mb-3 text-slate-700">Проверяет текущий набор элементов на соответствие селектору и возвращает true, если хотя бы один элемент соответствует.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p class="text"&gt;Параграф&lt;/p&gt;
+    &lt;span&gt;Спан&lt;/span&gt;
+&lt;/div&gt;');
+
+$elements = $dom->find('p, span');
+
+if ($elements->is('.text')) {
+    echo "Найден элемент с классом 'text'";
+}
+
+if ($elements->is('p')) {
+    echo "Найден параграф";
+}</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">even() - четные элементы</h3>
+                        <p class="mb-3 text-slate-700">Сужает набор элементов до четных элементов в наборе (индексация с нуля).</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;li&gt;Элемент 0&lt;/li&gt;
+    &lt;li&gt;Элемент 1&lt;/li&gt;
+    &lt;li&gt;Элемент 2&lt;/li&gt;
+    &lt;li&gt;Элемент 3&lt;/li&gt;
+&lt;/ul&gt;');
+
+$items = $dom->find('li');
+$evenItems = $items->even(); // Элементы с индексами 0 и 2
+
+foreach ($evenItems as $item) {
+    echo $item->text() . "\n";
+}
+// Вывод:
+// Элемент 0
+// Элемент 2</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">odd() - нечетные элементы</h3>
+                        <p class="mb-3 text-slate-700">Сужает набор элементов до нечетных элементов в наборе (индексация с нуля).</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;li&gt;Элемент 0&lt;/li&gt;
+    &lt;li&gt;Элемент 1&lt;/li&gt;
+    &lt;li&gt;Элемент 2&lt;/li&gt;
+    &lt;li&gt;Элемент 3&lt;/li&gt;
+&lt;/ul&gt;');
+
+$items = $dom->find('li');
+$oddItems = $items->odd(); // Элементы с индексами 1 и 3
+
+foreach ($oddItems as $item) {
+    echo $item->text() . "\n";
+}
+// Вывод:
+// Элемент 1
+// Элемент 3</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">slice() - диапазон элементов</h3>
+                        <p class="mb-3 text-slate-700">Сужает набор элементов до подмножества, указанного диапазоном индексов.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;li&gt;Элемент 0&lt;/li&gt;
+    &lt;li&gt;Элемент 1&lt;/li&gt;
+    &lt;li&gt;Элемент 2&lt;/li&gt;
+    &lt;li&gt;Элемент 3&lt;/li&gt;
+    &lt;li&gt;Элемент 4&lt;/li&gt;
+&lt;/ul&gt;');
+
+$items = $dom->find('li');
+$slice = $items->slice(1, 4); // Элементы с индексами 1, 2, 3
+
+foreach ($slice as $item) {
+    echo $item->text() . "\n";
+}
+// Вывод:
+// Элемент 1
+// Элемент 2
+// Элемент 3</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">map() - преобразование элементов</h3>
+                        <p class="mb-3 text-slate-700">Пропускает каждый элемент через функцию, создавая новый массив с возвращаемыми значениями.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;li data-price="100"&gt;Товар 1&lt;/li&gt;
+    &lt;li data-price="200"&gt;Товар 2&lt;/li&gt;
+    &lt;li data-price="300"&gt;Товар 3&lt;/li&gt;
+&lt;/ul&gt;');
+
+$items = $dom->find('li');
+$prices = $items->map(function($index, $element) {
+    return (int)$element->attr('data-price');
+});
+
+print_r($prices);
+// Вывод: Array([0] => 100, [1] => 200, [2] => 300)</code></div>
+                    </div>
+
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <p class="font-semibold text-green-800 mb-2">💡 Особенности:</p>
+                        <ul class="list-disc ml-6 text-sm text-green-700 space-y-1">
+                            <li>Все методы фильтрации возвращают новый объект WbNodeList (не изменяют исходную коллекцию)</li>
+                            <li>Методы можно комбинировать в цепочки: <code>$dom->find('li')->filter('.active')->first()</code></li>
+                            <li>Метод <code>filter()</code> поддерживает как CSS-селекторы, так и callback-функции</li>
+                            <li>Метод <code>not()</code> может принимать селектор, элемент или callback-функцию</li>
+                            <li>Метод <code>has()</code> проверяет наличие потомков, соответствующих селектору</li>
+                            <li>Методы <code>even()</code> и <code>odd()</code> используют индексацию с нуля (как в jQuery)</li>
+                            <li>Метод <code>slice()</code> работает аналогично PHP функции <code>array_slice()</code></li>
+                        </ul>
+                    </div>
+                    </div>
+                </div>
+
+                <div id="dom-traversal" class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-900">Обход DOM-дерева</h3>
+                
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md mb-6">
+                        <p class="text-sm text-blue-700">
+                            <strong>💡 Обход DOM-дерева:</strong> wbDom поддерживает полный набор методов обхода DOM-дерева из jQuery API. 
+                            Эти методы позволяют перемещаться по структуре DOM, находить родительские элементы, дочерние элементы, 
+                            соседние элементы и предков.
+                        </p>
+                    </div>
+                
+                    <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">children() - дочерние элементы</h3>
+                        <p class="mb-3 text-slate-700">Получает прямые дочерние элементы каждого элемента в наборе, опционально отфильтрованные по селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div class="container"&gt;
+    &lt;p&gt;Параграф 1&lt;/p&gt;
+    &lt;span class="highlight"&gt;Спан&lt;/span&gt;
+    &lt;p&gt;Параграф 2&lt;/p&gt;
+&lt;/div&gt;');
+
+$container = $dom->findOne('.container');
+$children = $container->children();
+// Все дочерние элементы: p, span, p
+
+$highlighted = $container->children('.highlight');
+// Только элементы с классом highlight: span
+
+foreach ($children as $child) {
+    echo $child->tag() . "\n";
+}
+// Вывод:
+// p
+// span
+// p</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">parent() - родительский элемент</h3>
+                        <p class="mb-3 text-slate-700">Получает родительский элемент каждого элемента в наборе, опционально отфильтрованный по селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div class="wrapper"&gt;
+    &lt;div class="container"&gt;
+        &lt;p id="text"&gt;Текст&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/div&gt;');
+
+$text = $dom->findOne('#text');
+$parent = $text->parent();
+// Родитель: div.container
+
+$wrapper = $text->parent('.wrapper');
+// Родитель с классом wrapper: null (не прямой родитель)
+
+echo $parent->attr('class'); // Вывод: container</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">parents() - все предки</h3>
+                        <p class="mb-3 text-slate-700">Получает все предки каждого элемента в наборе, опционально отфильтрованные по селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div class="wrapper"&gt;
+    &lt;div class="container"&gt;
+        &lt;div class="inner"&gt;
+            &lt;p id="text"&gt;Текст&lt;/p&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;');
+
+$text = $dom->findOne('#text');
+$allParents = $text->parents();
+// Все предки: div.inner, div.container, div.wrapper
+
+$containerParents = $text->parents('.container');
+// Только предки с классом container: div.container
+
+foreach ($allParents as $parent) {
+    echo $parent->attr('class') . "\n";
+}
+// Вывод:
+// inner
+// container
+// wrapper</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">closest() - ближайший предок</h3>
+                        <p class="mb-3 text-slate-700">Получает первый элемент, соответствующий селектору, при обходе вверх от текущего элемента (включая сам элемент).</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div class="wrapper"&gt;
+    &lt;div class="container"&gt;
+        &lt;div class="inner"&gt;
+            &lt;p id="text"&gt;Текст&lt;/p&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;');
+
+$text = $dom->findOne('#text');
+$closestContainer = $text->closest('.container');
+// Ближайший предок с классом container: div.container
+
+$closestWrapper = $text->closest('.wrapper');
+// Ближайший предок с классом wrapper: div.wrapper
+
+echo $closestContainer->attr('class'); // Вывод: container</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">siblings() - соседние элементы</h3>
+                        <p class="mb-3 text-slate-700">Получает все соседние элементы (братья и сестры) каждого элемента в наборе, опционально отфильтрованные по селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p&gt;Параграф 1&lt;/p&gt;
+    &lt;span id="target"&gt;Целевой элемент&lt;/span&gt;
+    &lt;p class="highlight"&gt;Параграф 2&lt;/p&gt;
+    &lt;span&gt;Спан 2&lt;/span&gt;
+&lt;/div&gt;');
+
+$target = $dom->findOne('#target');
+$allSiblings = $target->siblings();
+// Все соседи: p, p.highlight, span
+
+$highlightedSiblings = $target->siblings('.highlight');
+// Только соседи с классом highlight: p.highlight
+
+foreach ($allSiblings as $sibling) {
+    echo $sibling->tag() . "\n";
+}
+// Вывод:
+// p
+// p
+// span</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">next() - следующий сосед</h3>
+                        <p class="mb-3 text-slate-700">Получает непосредственно следующий соседний элемент каждого элемента в наборе, опционально отфильтрованный по селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p id="first"&gt;Первый&lt;/p&gt;
+    &lt;span&gt;Средний&lt;/span&gt;
+    &lt;p&gt;Третий&lt;/p&gt;
+&lt;/div&gt;');
+
+$first = $dom->findOne('#first');
+$next = $first->next();
+// Следующий сосед: span
+
+$nextParagraph = $first->next('p');
+// Следующий сосед-параграф: p (третий)
+
+echo $next->text(); // Вывод: Средний</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">nextAll() - все следующие соседи</h3>
+                        <p class="mb-3 text-slate-700">Получает все следующие соседние элементы каждого элемента в наборе, опционально отфильтрованные по селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p id="first"&gt;Первый&lt;/p&gt;
+    &lt;span&gt;Второй&lt;/span&gt;
+    &lt;p&gt;Третий&lt;/p&gt;
+    &lt;span&gt;Четвертый&lt;/span&gt;
+&lt;/div&gt;');
+
+$first = $dom->findOne('#first');
+$allNext = $first->nextAll();
+// Все следующие соседи: span, p, span
+
+$nextParagraphs = $first->nextAll('p');
+// Только следующие параграфы: p
+
+foreach ($allNext as $sibling) {
+    echo $sibling->text() . "\n";
+}
+// Вывод:
+// Второй
+// Третий
+// Четвертый</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">prev() - предыдущий сосед</h3>
+                        <p class="mb-3 text-slate-700">Получает непосредственно предыдущий соседний элемент каждого элемента в наборе, опционально отфильтрованный по селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p&gt;Первый&lt;/p&gt;
+    &lt;span&gt;Второй&lt;/span&gt;
+    &lt;p id="third"&gt;Третий&lt;/p&gt;
+&lt;/div&gt;');
+
+$third = $dom->findOne('#third');
+$prev = $third->prev();
+// Предыдущий сосед: span
+
+$prevParagraph = $third->prev('p');
+// Предыдущий сосед-параграф: p (первый)
+
+echo $prev->text(); // Вывод: Второй</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">prevAll() - все предыдущие соседи</h3>
+                        <p class="mb-3 text-slate-700">Получает все предыдущие соседние элементы каждого элемента в наборе, опционально отфильтрованные по селектору.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p&gt;Первый&lt;/p&gt;
+    &lt;span&gt;Второй&lt;/span&gt;
+    &lt;p&gt;Третий&lt;/p&gt;
+    &lt;span id="fourth"&gt;Четвертый&lt;/span&gt;
+&lt;/div&gt;');
+
+$fourth = $dom->findOne('#fourth');
+$allPrev = $fourth->prevAll();
+// Все предыдущие соседи: p, span, p
+
+$prevParagraphs = $fourth->prevAll('p');
+// Только предыдущие параграфы: p, p
+
+foreach ($allPrev as $sibling) {
+    echo $sibling->text() . "\n";
+}
+// Вывод:
+// Третий
+// Второй
+// Первый</code></div>
+                    </div>
+
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <p class="font-semibold text-green-800 mb-2">💡 Особенности:</p>
+                        <ul class="list-disc ml-6 text-sm text-green-700 space-y-1">
+                            <li>Все методы обхода возвращают объект WbNodeList (коллекцию элементов)</li>
+                            <li>Методы можно комбинировать в цепочки: <code>$dom->find('p')->parent('.container')->children()</code></li>
+                            <li>Методы <code>children()</code>, <code>parent()</code>, <code>parents()</code>, <code>siblings()</code> поддерживают опциональный селектор для фильтрации</li>
+                            <li>Метод <code>closest()</code> проверяет сам элемент перед обходом вверх по дереву</li>
+                            <li>Методы <code>next()</code> и <code>prev()</code> возвращают только один элемент (или null)</li>
+                            <li>Методы <code>nextAll()</code> и <code>prevAll()</code> возвращают все соответствующие соседние элементы</li>
+                            <li>Методы работают как с отдельными элементами (WbElement), так и с коллекциями (WbNodeList)</li>
+                        </ul>
+                    </div>
+                    </div>
+                </div>
+
+                <div id="dom-modification" class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-900">Модификация элементов</h3>
                 
                 <div class="space-y-6">
                     <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
@@ -356,31 +860,136 @@ echo $dom->outer();</code></div>
                     </div>
 
                     <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
-                        <h3 class="text-xl font-bold mb-4 text-slate-900">setInnerHtml() - установка HTML содержимого</h3>
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">html() - получение и установка HTML содержимого</h3>
                         
+                        <p class="mb-4 text-slate-600">Метод <code class="bg-slate-100 px-2 py-1 rounded">html()</code> может использоваться для получения HTML содержимого (без параметров) или для его установки (с параметром).</p>
+                        
+                        <h4 class="font-semibold mb-2 text-slate-800">Получение HTML содержимого:</h4>
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div id="container"&gt;&lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст&lt;/p&gt;&lt;/div&gt;');
+
+$container = $dom->findOne('#container');
+
+// Получаем HTML содержимое (без параметров)
+$innerHtml = $container->html();
+echo $innerHtml;
+// Вывод: &lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст&lt;/p&gt;
+
+// Для WbNodeList объединяет HTML всех элементов
+$items = $dom->find('p');
+$combinedHtml = $items->html();
+echo $combinedHtml;
+// Вывод: &lt;p&gt;Текст&lt;/p&gt;</code></div>
+                        
+                        <h4 class="font-semibold mb-2 text-slate-800 mt-4">Установка HTML содержимого:</h4>
                         <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div id="container"&gt;&lt;/div&gt;');
 
 $container = $dom->findOne('#container');
 
-// Устанавливаем HTML содержимое
-$dom->setInnerHtml($container, '&lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст параграфа&lt;/p&gt;');
+// Устанавливаем HTML содержимое (со строкой)
+$container->html('&lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст параграфа&lt;/p&gt;');
 
 echo $dom->outer();
 // Вывод: &lt;div id="container"&gt;&lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст параграфа&lt;/p&gt;&lt;/div&gt;</code></div>
+                        
+                        <p class="mt-4 text-slate-600">Метод <code class="bg-slate-100 px-2 py-1 rounded">html()</code> также поддерживает установку содержимого из элементов, объектов wbDom или WbNodeList:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4 mt-2"><code>// Установка из другого элемента
+$source = $dom->findOne('#source');
+$container->html($source);
+
+// Установка из объекта wbDom
+$otherDom = new wbDom('&lt;section&gt;Контент&lt;/section&gt;');
+$container->html($otherDom);
+
+// Установка из WbNodeList
+$items = $dom->find('.item');
+$container->html($items);</code></div>
                     </div>
 
                     <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
-                        <h3 class="text-xl font-bold mb-4 text-slate-900">setInnerText() - установка текстового содержимого</h3>
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">text() - получение и установка текстового содержимого</h3>
                         
+                        <p class="mb-4 text-slate-600">Метод <code class="bg-slate-100 px-2 py-1 rounded">text()</code> может использоваться для получения текстового содержимого (без параметров) или для его установки (с параметром).</p>
+                        
+                        <h4 class="font-semibold mb-2 text-slate-800">Получение текстового содержимого:</h4>
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div id="content"&gt;Начало &lt;strong&gt;жирный&lt;/strong&gt; конец&lt;/div&gt;');
+
+$content = $dom->findOne('#content');
+
+// Получаем текстовое содержимое (без параметров)
+// Извлекает только текст, без HTML тегов
+$text = $content->text();
+echo $text;
+// Вывод: Начало жирный конец
+
+// Для WbNodeList объединяет текст всех элементов
+$items = $dom->find('strong');
+$combinedText = $items->text();
+echo $combinedText;
+// Вывод: жирный</code></div>
+                        
+                        <h4 class="font-semibold mb-2 text-slate-800 mt-4">Установка текстового содержимого:</h4>
                         <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div id="message"&gt;&lt;/div&gt;');
 
 $message = $dom->findOne('#message');
 
 // Устанавливаем текстовое содержимое (HTML будет экранирован)
-$dom->setInnerText($message, '&lt;script&gt;alert("XSS")&lt;/script&gt;');
+$message->text('&lt;script&gt;alert("XSS")&lt;/script&gt;');
 
 echo $dom->outer();
 // Вывод: &lt;div id="message"&gt;&amp;lt;script&amp;gt;alert("XSS")&amp;lt;/script&amp;gt;&lt;/div&gt;</code></div>
+                        
+                        <p class="mt-4 text-slate-600">Метод <code class="bg-slate-100 px-2 py-1 rounded">text()</code> также поддерживает установку текста из элементов, объектов wbDom или WbNodeList (извлекается только текст без HTML тегов):</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4 mt-2"><code>// Установка текста из другого элемента
+$source = $dom->findOne('#source');
+$message->text($source); // Извлекает только текст из #source
+
+// Установка текста из объекта wbDom
+$otherDom = new wbDom('&lt;section&gt;Текст &lt;strong&gt;контента&lt;/strong&gt;&lt;/section&gt;');
+$message->text($otherDom); // Результат: "Текст контента"
+
+// Установка текста из WbNodeList
+$items = $dom->find('.item');
+$message->text($items); // Объединяет текст всех элементов</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">outer() - получение полного HTML элемента</h3>
+                        
+                        <p class="mb-4 text-slate-600">Метод <code class="bg-slate-100 px-2 py-1 rounded">outer()</code> возвращает полный HTML элемента, включая сам тег и все его атрибуты.</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div id="container" class="box"&gt;&lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст&lt;/p&gt;&lt;/div&gt;');
+
+$container = $dom->findOne('#container');
+
+// Получаем полный HTML элемента (включая сам тег)
+$fullHtml = $container->outer();
+echo $fullHtml;
+// Вывод: &lt;div id="container" class="box"&gt;&lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст&lt;/p&gt;&lt;/div&gt;
+
+// Для WbNodeList объединяет outer HTML всех элементов
+$items = $dom->find('p');
+$combinedOuter = $items->outer();
+echo $combinedOuter;
+// Вывод: &lt;p&gt;Текст&lt;/p&gt;</code></div>
+                        
+                        <p class="mt-4 text-slate-600"><strong>Отличие от <code class="bg-slate-100 px-2 py-1 rounded">html()</code>:</strong></p>
+                        <ul class="list-disc ml-6 space-y-2 text-slate-600">
+                            <li><code class="bg-slate-100 px-2 py-1 rounded">outer()</code> - возвращает полный HTML элемента <strong>включая сам тег</strong> и атрибуты</li>
+                            <li><code class="bg-slate-100 px-2 py-1 rounded">html()</code> - возвращает только <strong>внутреннее содержимое</strong> элемента (без самого тега)</li>
+                        </ul>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4 mt-4"><code>$dom = new wbDom('&lt;div id="box" class="container"&gt;Контент&lt;/div&gt;');
+
+$box = $dom->findOne('#box');
+
+$outerHtml = $box->outer();
+// Результат: &lt;div id="box" class="container"&gt;Контент&lt;/div&gt;
+
+$innerHtml = $box->html();
+// Результат: Контент</code></div>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -1095,7 +1704,7 @@ $dom = new wbDom($html);
 // Находим элементы и модифицируем их
 $title = $dom->findOne('h1');
 if ($title) {
-    $dom->setInnerText($title, 'Новый заголовок');
+    $title->text('Новый заголовок');
 }
 
 $links = $dom->findAll('a');
@@ -1158,7 +1767,7 @@ echo $dom->outer();
         // Навигация между разделами
         document.addEventListener('DOMContentLoaded', function() {
             const navLinks = document.querySelectorAll('.nav-link');
-            const sections = document.querySelectorAll('[id^="introduction"], [id^="installation"], [id^="quick-start"], [id^="variables"], [id^="dom-manipulation"], [id^="modification"], [id^="conditions"], [id^="loops"], [id^="attributes"], [id^="output"], [id^="custom-tags"], [id^="api-integration"], [id^="examples"]');
+            const sections = document.querySelectorAll('[id^="introduction"], [id^="installation"], [id^="quick-start"], [id^="variables"], [id^="dom-work"], [id^="conditions"], [id^="loops"], [id^="attributes"], [id^="output"], [id^="custom-tags"], [id^="api-integration"], [id^="examples"]');
             
             function showSection(sectionId) {
                 // Скрываем все разделы

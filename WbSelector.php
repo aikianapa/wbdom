@@ -56,6 +56,16 @@ class WbSelector {
     }
     
     /**
+     * Проверяет, соответствует ли элемент селектору
+     * @param WbElement $element
+     * @param string $selector
+     * @return bool
+     */
+    public static function matches($element, $selector) {
+        return self::matchesSelector($element, $selector);
+    }
+    
+    /**
      * Находит первый элемент по CSS-селектору
      */
     public static function findOne($selector, $context) {

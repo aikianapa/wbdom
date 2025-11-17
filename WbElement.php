@@ -132,10 +132,23 @@ class WbElement extends WbNode {
     }
     
     /**
-     * Проверяет, является ли элемент определенным тегом
+     * Проверяет, соответствует ли элемент селектору, тегу или другому элементу
+     * @param string|WbElement $selector - CSS селектор, имя тега или элемент для сравнения
+     * @return bool
      */
-    public function is($tagName) {
-        return $this->tagName === strtolower($tagName);
+    public function is($selector) {
+        // Если передан элемент, сравниваем по ссылке
+        if ($selector instanceof WbElement) {
+            return $this === $selector;
+        }
+        
+        // Если это просто имя тега (без специальных символов)
+        if (preg_match('/^[a-z][a-z0-9]*$/i', $selector)) {
+            return $this->tagName === strtolower($selector);
+        }
+        
+        // Иначе проверяем через селектор
+        return $this->matchesSelector($this, $selector);
     }
     
     /**
@@ -196,7 +209,10 @@ class WbElement extends WbNode {
     
     /**
      * Возвращает HTML содержимое элемента (аналог jQuery .html())
-     * @param string|null $content - если передан, устанавливает HTML содержимое
+     * @param string|WbElement|wbDom|null $content - если передан, устанавливает HTML содержимое
+     *   - string: HTML строка
+     *   - WbElement: DOM элемент (будет преобразован в HTML строку)
+     *   - wbDom: объект wbDom (будет преобразован в HTML строку)
      * @return string|bool - HTML содержимое или результат установки
      */
     public function html($content = null) {
@@ -205,6 +221,24 @@ class WbElement extends WbNode {
             if (!$this->wbdom) {
                 throw new RuntimeException('Element is not associated with wbdom instance');
             }
+            
+            // Если передан DOM элемент (WbElement), преобразуем в строку
+            if ($content instanceof WbElement) {
+                $content = $content->toString();
+            } elseif ($content instanceof wbDom) {
+                // Если передан wbDom объект, получаем его HTML
+                $content = $content->outer();
+            } elseif ($content instanceof WbNodeList) {
+                // Если передан WbNodeList, получаем HTML всех элементов
+                $htmlParts = [];
+                foreach ($content as $el) {
+                    if ($el instanceof WbElement) {
+                        $htmlParts[] = $el->toString();
+                    }
+                }
+                $content = implode('', $htmlParts);
+            }
+            
             return $this->wbdom->setInnerHtml($this, $content);
         }
         
@@ -467,23 +501,62 @@ class WbElement extends WbNode {
     
     /**
      * Получает родительский элемент (аналог jQuery parent)
+     * @param string|null $selector - optional CSS selector to filter parent
+     * @return WbElement|null|WbNodeList
      */
-    public function parent() {
-        return $this->parent;
+    public function parent($selector = null) {
+        $parent = $this->parent;
+        
+        if ($parent === null) {
+            return null;
+        }
+        
+        if ($selector === null) {
+            return $parent instanceof WbElement ? $parent : null;
+        }
+        
+        // Filter by selector
+        if ($parent instanceof WbElement && $this->matchesSelector($parent, $selector)) {
+            return $parent;
+        }
+        
+        return null;
     }
     
     /**
      * Получает всех детей-элементов (аналог jQuery children)
+     * @param string|null $selector - optional CSS selector to filter children
+     * @return array|WbNodeList
      */
-    public function children() {
-        return array_filter($this->children, function($child) {
+    public function children($selector = null) {
+        $children = array_filter($this->children, function($child) {
             return $child instanceof WbElement;
         });
+        
+        if ($selector === null) {
+            return array_values($children);
+        }
+        
+        // Filter by selector
+        $filtered = [];
+        foreach ($children as $child) {
+            if ($this->matchesSelector($child, $selector)) {
+                $filtered[] = $child;
+            }
+        }
+        
+        if (!class_exists('WbNodeList')) {
+            require_once(__DIR__ . '/WbNodeList.php');
+        }
+        return new WbNodeList($filtered, $this->wbdom);
     }
     
     /**
      * Получает или устанавливает текстовое содержимое (аналог jQuery text)
-     * @param string|null $content - если передан, устанавливает текстовое содержимое
+     * @param string|WbElement|wbDom|null $content - если передан, устанавливает текстовое содержимое
+     *   - string: текстовая строка
+     *   - WbElement: DOM элемент (будет получен его текстовый контент)
+     *   - wbDom: объект wbDom (будет получен его текстовый контент)
      * @return string|bool - текстовое содержимое или результат установки
      */
     public function text($content = null) {
@@ -492,6 +565,18 @@ class WbElement extends WbNode {
             if (!$this->wbdom) {
                 throw new RuntimeException('Element is not associated with wbdom instance');
             }
+            
+            // Если передан DOM элемент (WbElement), получаем его текстовое содержимое
+            if ($content instanceof WbElement) {
+                $content = $content->text(); // Рекурсивно получаем текст элемента
+            } elseif ($content instanceof wbDom) {
+                // Если передан wbDom объект, получаем его текстовое содержимое
+                $content = $content->text();
+            } elseif ($content instanceof WbNodeList) {
+                // Если передан WbNodeList, получаем объединенный текст всех элементов
+                $content = $content->text(); // Используем метод text() без параметров для получения текста
+            }
+            
             return $this->wbdom->setInnerText($this, $content);
         }
         
@@ -573,6 +658,413 @@ class WbElement extends WbNode {
     public function data($key, $value = null) {
         $dataKey = 'data-' . $key;
         return $this->attr($dataKey, $value);
+    }
+    
+    /**
+     * Tree Traversal Methods (jQuery API compatibility)
+     * https://api.jquery.com/category/traversing/tree-traversal/
+     */
+    
+    /**
+     * Get the first element that matches the selector by traversing up through ancestors
+     * @param string $selector - CSS selector
+     * @return WbElement|null
+     */
+    public function closest($selector) {
+        $current = $this;
+        
+        // Check the element itself first, then traverse up
+        while ($current instanceof WbElement) {
+            if ($this->matchesSelector($current, $selector)) {
+                return $current;
+            }
+            $current = $current->getParent();
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Get the immediately following sibling, optionally filtered by a selector
+     * @param string|null $selector - optional CSS selector
+     * @return WbElement|null
+     */
+    public function next($selector = null) {
+        $parent = $this->getParent();
+        if (!$parent) {
+            return null;
+        }
+        
+        $siblings = $parent->getChildren();
+        $index = array_search($this, $siblings, true);
+        
+        if ($index === false || $index >= count($siblings) - 1) {
+            return null;
+        }
+        
+        $next = $siblings[$index + 1];
+        
+        if ($next instanceof WbElement) {
+            if ($selector === null || $this->matchesSelector($next, $selector)) {
+                return $next;
+            }
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Get all following siblings, optionally filtered by a selector
+     * @param string|null $selector - optional CSS selector
+     * @return WbNodeList
+     */
+    public function nextAll($selector = null) {
+        $parent = $this->getParent();
+        if (!$parent) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $siblings = $parent->getChildren();
+        $index = array_search($this, $siblings, true);
+        
+        if ($index === false) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $nextSiblings = array_slice($siblings, $index + 1);
+        $filtered = [];
+        
+        foreach ($nextSiblings as $sibling) {
+            if ($sibling instanceof WbElement) {
+                if ($selector === null || $this->matchesSelector($sibling, $selector)) {
+                    $filtered[] = $sibling;
+                }
+            }
+        }
+        
+        if (!class_exists('WbNodeList')) {
+            require_once(__DIR__ . '/WbNodeList.php');
+        }
+        return new WbNodeList($filtered, $this->wbdom);
+    }
+    
+    /**
+     * Get all following siblings up to but not including the element matched by selector
+     * @param string|WbElement $selector - CSS selector or element to stop at
+     * @param string|null $filter - optional CSS selector to filter siblings
+     * @return WbNodeList
+     */
+    public function nextUntil($selector = null, $filter = null) {
+        $parent = $this->getParent();
+        if (!$parent) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $siblings = $parent->getChildren();
+        $index = array_search($this, $siblings, true);
+        
+        if ($index === false) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $nextSiblings = array_slice($siblings, $index + 1);
+        $filtered = [];
+        $stopElement = null;
+        
+        // Determine stop element
+        if ($selector instanceof WbElement) {
+            $stopElement = $selector;
+        } elseif ($selector !== null) {
+            foreach ($nextSiblings as $sibling) {
+                if ($sibling instanceof WbElement && $this->matchesSelector($sibling, $selector)) {
+                    $stopElement = $sibling;
+                    break;
+                }
+            }
+        }
+        
+        foreach ($nextSiblings as $sibling) {
+            if ($sibling === $stopElement) {
+                break;
+            }
+            if ($sibling instanceof WbElement) {
+                if ($filter === null || $this->matchesSelector($sibling, $filter)) {
+                    $filtered[] = $sibling;
+                }
+            }
+        }
+        
+        if (!class_exists('WbNodeList')) {
+            require_once(__DIR__ . '/WbNodeList.php');
+        }
+        return new WbNodeList($filtered, $this->wbdom);
+    }
+    
+    /**
+     * Get the closest ancestor element that is positioned
+     * @return WbElement|null
+     */
+    public function offsetParent() {
+        $current = $this->getParent();
+        
+        while ($current instanceof WbElement) {
+            $position = $current->attr('style');
+            if ($position && preg_match('/position\s*:\s*(relative|absolute|fixed|sticky)/i', $position)) {
+                return $current;
+            }
+            $current = $current->getParent();
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Get the ancestors of each element, optionally filtered by a selector
+     * @param string|null $selector - optional CSS selector
+     * @return WbNodeList
+     */
+    public function parents($selector = null) {
+        $ancestors = [];
+        $current = $this->getParent();
+        
+        while ($current instanceof WbElement) {
+            if ($selector === null || $this->matchesSelector($current, $selector)) {
+                $ancestors[] = $current;
+            }
+            $current = $current->getParent();
+        }
+        
+        if (!class_exists('WbNodeList')) {
+            require_once(__DIR__ . '/WbNodeList.php');
+        }
+        return new WbNodeList($ancestors, $this->wbdom);
+    }
+    
+    /**
+     * Get the ancestors up to but not including the element matched by selector
+     * @param string|WbElement $selector - CSS selector or element to stop at
+     * @param string|null $filter - optional CSS selector to filter ancestors
+     * @return WbNodeList
+     */
+    public function parentsUntil($selector = null, $filter = null) {
+        $ancestors = [];
+        $current = $this->getParent();
+        $stopElement = null;
+        
+        // Determine stop element
+        if ($selector instanceof WbElement) {
+            $stopElement = $selector;
+        } elseif ($selector !== null) {
+            $temp = $this->getParent();
+            while ($temp instanceof WbElement) {
+                if ($this->matchesSelector($temp, $selector)) {
+                    $stopElement = $temp;
+                    break;
+                }
+                $temp = $temp->getParent();
+            }
+        }
+        
+        while ($current instanceof WbElement) {
+            if ($current === $stopElement) {
+                break;
+            }
+            if ($filter === null || $this->matchesSelector($current, $filter)) {
+                $ancestors[] = $current;
+            }
+            $current = $current->getParent();
+        }
+        
+        if (!class_exists('WbNodeList')) {
+            require_once(__DIR__ . '/WbNodeList.php');
+        }
+        return new WbNodeList($ancestors, $this->wbdom);
+    }
+    
+    /**
+     * Get the immediately preceding sibling, optionally filtered by a selector
+     * @param string|null $selector - optional CSS selector
+     * @return WbElement|null
+     */
+    public function prev($selector = null) {
+        $parent = $this->getParent();
+        if (!$parent) {
+            return null;
+        }
+        
+        $siblings = $parent->getChildren();
+        $index = array_search($this, $siblings, true);
+        
+        if ($index === false || $index === 0) {
+            return null;
+        }
+        
+        $prev = $siblings[$index - 1];
+        
+        if ($prev instanceof WbElement) {
+            if ($selector === null || $this->matchesSelector($prev, $selector)) {
+                return $prev;
+            }
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Get all preceding siblings, optionally filtered by a selector
+     * @param string|null $selector - optional CSS selector
+     * @return WbNodeList
+     */
+    public function prevAll($selector = null) {
+        $parent = $this->getParent();
+        if (!$parent) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $siblings = $parent->getChildren();
+        $index = array_search($this, $siblings, true);
+        
+        if ($index === false) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $prevSiblings = array_slice($siblings, 0, $index);
+        $filtered = [];
+        
+        // Reverse to maintain document order
+        foreach (array_reverse($prevSiblings) as $sibling) {
+            if ($sibling instanceof WbElement) {
+                if ($selector === null || $this->matchesSelector($sibling, $selector)) {
+                    $filtered[] = $sibling;
+                }
+            }
+        }
+        
+        if (!class_exists('WbNodeList')) {
+            require_once(__DIR__ . '/WbNodeList.php');
+        }
+        return new WbNodeList($filtered, $this->wbdom);
+    }
+    
+    /**
+     * Get all preceding siblings up to but not including the element matched by selector
+     * @param string|WbElement $selector - CSS selector or element to stop at
+     * @param string|null $filter - optional CSS selector to filter siblings
+     * @return WbNodeList
+     */
+    public function prevUntil($selector = null, $filter = null) {
+        $parent = $this->getParent();
+        if (!$parent) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $siblings = $parent->getChildren();
+        $index = array_search($this, $siblings, true);
+        
+        if ($index === false) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $prevSiblings = array_slice($siblings, 0, $index);
+        $filtered = [];
+        $stopElement = null;
+        
+        // Determine stop element (search from end)
+        if ($selector instanceof WbElement) {
+            $stopElement = $selector;
+        } elseif ($selector !== null) {
+            foreach (array_reverse($prevSiblings) as $sibling) {
+                if ($sibling instanceof WbElement && $this->matchesSelector($sibling, $selector)) {
+                    $stopElement = $sibling;
+                    break;
+                }
+            }
+        }
+        
+        // Process in reverse document order
+        foreach (array_reverse($prevSiblings) as $sibling) {
+            if ($sibling === $stopElement) {
+                break;
+            }
+            if ($sibling instanceof WbElement) {
+                if ($filter === null || $this->matchesSelector($sibling, $filter)) {
+                    $filtered[] = $sibling;
+                }
+            }
+        }
+        
+        if (!class_exists('WbNodeList')) {
+            require_once(__DIR__ . '/WbNodeList.php');
+        }
+        return new WbNodeList($filtered, $this->wbdom);
+    }
+    
+    /**
+     * Get the siblings of each element, optionally filtered by a selector
+     * @param string|null $selector - optional CSS selector
+     * @return WbNodeList
+     */
+    public function siblings($selector = null) {
+        $parent = $this->getParent();
+        if (!$parent) {
+            if (!class_exists('WbNodeList')) {
+                require_once(__DIR__ . '/WbNodeList.php');
+            }
+            return new WbNodeList([], $this->wbdom);
+        }
+        
+        $siblings = $parent->getChildren();
+        $filtered = [];
+        
+        foreach ($siblings as $sibling) {
+            if ($sibling !== $this && $sibling instanceof WbElement) {
+                if ($selector === null || $this->matchesSelector($sibling, $selector)) {
+                    $filtered[] = $sibling;
+                }
+            }
+        }
+        
+        if (!class_exists('WbNodeList')) {
+            require_once(__DIR__ . '/WbNodeList.php');
+        }
+        return new WbNodeList($filtered, $this->wbdom);
+    }
+    
+    /**
+     * Helper method to check if element matches selector
+     * @param WbElement $element
+     * @param string $selector
+     * @return bool
+     */
+    private function matchesSelector($element, $selector) {
+        if (!class_exists('WbSelector')) {
+            require_once(__DIR__ . '/WbSelector.php');
+        }
+        return WbSelector::matches($element, $selector);
     }
 }
 
