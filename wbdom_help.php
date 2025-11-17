@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Документация wbDom</title>
+    <style>
+        body { font-family: sans-serif; }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <aside class="w-full md:w-64 bg-white border-r border-slate-200 p-6 flex-shrink-0">
+            <h1 class="text-xl font-bold text-slate-900 mb-6">wbDom</h1>
+            <nav id="main-nav">
+                <ul class="space-y-2">
+                    <li><a href="#introduction" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/introduction.svg'; ?>Введение</a></li>
+                    <li><a href="#installation" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/installation.svg'; ?>Установка</a></li>
+                    <li><a href="#quick-start" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/quick-start.svg'; ?>Быстрый старт</a></li>
+                    <li><a href="#variables" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/variables.svg'; ?>Работа с переменными</a></li>
+                    <li><a href="#dom-manipulation" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/dom-manipulation.svg'; ?>Поиск элементов</a></li>
+                    <li><a href="#modification" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/modification.svg'; ?>Модификация элементов</a></li>
+                    <li><a href="#conditions" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/conditions.svg'; ?>Условия</a></li>
+                    <li><a href="#attributes" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/attributes.svg'; ?>Работа с атрибутами</a></li>
+                    <li><a href="#output" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/output.svg'; ?>Методы вывода</a></li>
+                    <li><a href="#custom-tags" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/custom-tags.svg'; ?>Кастомные теги</a></li>
+                    <li><a href="#api-integration" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/api-integration.svg'; ?>Работа с API</a></li>
+                    <li><a href="#examples" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/examples.svg'; ?>Примеры</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+            <div id="introduction" class="block">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Введение</h2>
+                <p class="mb-4 text-lg text-slate-600">
+                    <strong>wbDom</strong> — это мощная библиотека для <strong>Server-Side Rendering (SSR)</strong> и работы с HTML шаблонами в PHP. 
+                    Она предоставляет jQuery-подобный API для поиска, модификации и компиляции HTML-шаблонов с поддержкой 
+                    переменных, условий и кастомных тегов. Идеально подходит для создания <strong>компонентных шаблонов</strong> 
+                    и реализации паттерна <strong>Template Engine</strong> в PHP-приложениях.
+                </p>
+                
+                <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 rounded-md mb-4" role="alert">
+                    <p class="font-bold mb-2">Основные возможности:</p>
+                    <ul class="list-disc ml-6 space-y-1">
+                        <li>🎯 jQuery-подобный API - интуитивные методы find(), findAll(), findOne() для DOM-селекторов</li>
+                        <li>📝 Работа с переменными - поддержка {{variable}} синтаксиса с точечной нотацией (data binding)</li>
+                        <li>🔄 Условия и циклы - встроенная поддержка if/else атрибутов (conditional rendering)</li>
+                        <li>🧩 Кастомные теги - модульная система компонентов для Server-Side Rendering</li>
+                        <li>🔧 DOM-манипуляции - замена, изменение содержимого элементов (template manipulation)</li>
+                        <li>⚡ Производительность - кеширование DOM-документа для быстрой работы (template caching)</li>
+                        <li>🌐 SSR-ready - готовые решения для Server-Side Rendering без JavaScript фреймворков</li>
+                    </ul>
+                </div>
+
+                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-md mb-4" role="alert">
+                    <p class="font-bold mb-2">Производительность:</p>
+                    <p>wbDom автоматически кеширует распарсенный DOM-документ, что обеспечивает высокую скорость 
+                    обработки шаблонов даже при многократном использовании. Оптимизирован для работы в production-окружении 
+                    с поддержкой <strong>template precompilation</strong> и <strong>hot reload</strong> в режиме разработки.</p>
+                </div>
+
+                <div class="bg-purple-100 border-l-4 border-purple-500 text-purple-700 p-4 rounded-md" role="alert">
+                    <p class="font-bold mb-2">Современный подход:</p>
+                    <p>wbDom поддерживает <strong>компонентную архитектуру</strong>, <strong>декларативные шаблоны</strong> и 
+                    <strong>Server-Side Rendering</strong> для создания масштабируемых веб-приложений на PHP.</p>
+                </div>
+            </div>
+
+            <div id="installation" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Установка</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-6 rounded-lg shadow-md border-l-4 border-indigo-500">
+                        <h3 class="text-2xl font-bold mb-4 text-indigo-900">Подключение библиотеки</h3>
+                        <p class="mb-3 text-slate-700">Просто подключите файл wbdom.php в начале вашего приложения:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>require_once __DIR__ . '/wbdom/wbdom.php';</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quick-start" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Быстрый старт</h2>
+                
+                <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-md mb-6">
+                    <p class="text-sm text-indigo-700">
+                        <strong>💡 SSR в действии:</strong> Все примеры ниже демонстрируют Server-Side Rendering - 
+                        HTML генерируется на сервере PHP и отправляется клиенту уже готовым, без необходимости 
+                        JavaScript для первоначального рендеринга.
+                    </p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-6 rounded-lg shadow-md border-l-4 border-indigo-500">
+                        <h3 class="text-2xl font-bold mb-4 text-indigo-900">Пример 1: Простая компиляция шаблона</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>&lt;?php
+require_once __DIR__ . '/wbdom/wbdom.php';
+
+// Создаем экземпляр с шаблоном
+$dom = new wbDom('&lt;h1&gt;Привет, {{name}}!&lt;/h1&gt;');
+
+// Устанавливаем переменные
+$dom->variables = ['name' => 'Мир'];
+
+// Получаем результат
+echo $dom->outer();
+// Вывод: &lt;h1&gt;Привет, Мир!&lt;/h1&gt;</code></div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg shadow-md border-l-4 border-green-500">
+                        <h3 class="text-2xl font-bold mb-4 text-green-900">Пример 2: Загрузка шаблона из файла</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>&lt;?php
+require_once __DIR__ . '/wbdom/wbdom.php';
+
+// Загружаем шаблон из файла
+$dom = new wbDom();
+$dom->fromFile(__DIR__ . '/templates/index.html');
+
+// Устанавливаем данные
+$dom->variables = [
+    'title' => 'Главная страница',
+    'user' => [
+        'name' => 'Иван',
+        'email' => 'ivan@example.com'
+    ]
+];
+
+// Компилируем и выводим
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-lg shadow-md border-l-4 border-purple-500">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-900">Пример 3: Загрузка шаблона из текста</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>&lt;?php
+require_once __DIR__ . '/wbdom/wbdom.php';
+
+$html = '&lt;div class="card"&gt;
+    &lt;h2&gt;{{title}}&lt;/h2&gt;
+    &lt;p&gt;{{description}}&lt;/p&gt;
+&lt;/div&gt;';
+
+$dom = new wbDom();
+$dom->fromText($html);
+
+$dom->variables = [
+    'title' => 'Заголовок',
+    'description' => 'Описание карточки'
+];
+
+echo $dom->outer();</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="variables" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Работа с переменными (Data Binding)</h2>
+                
+                <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-md mb-6">
+                    <p class="text-sm text-green-700">
+                        <strong>💡 Data Binding:</strong> Система переменных в wbDom реализует концепцию <strong>одностороннего data binding</strong> 
+                        (one-way data binding). Данные передаются из PHP в шаблон и автоматически подставляются в нужные места.
+                    </p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Базовое использование</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;p&gt;Имя: {{name}}, Возраст: {{age}}&lt;/p&gt;');
+$dom->variables = [
+    'name' => 'Иван',
+    'age' => 25
+];
+echo $dom->outer();
+// Вывод: &lt;p&gt;Имя: Иван, Возраст: 25&lt;/p&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Точечная нотация (вложенные массивы)</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;h1&gt;{{user.name}}&lt;/h1&gt;
+    &lt;p&gt;Email: {{user.email}}&lt;/p&gt;
+    &lt;p&gt;Город: {{user.address.city}}&lt;/p&gt;
+&lt;/div&gt;');
+
+$dom->variables = [
+    'user' => [
+        'name' => 'Иван Иванов',
+        'email' => 'ivan@example.com',
+        'address' => [
+            'city' => 'Москва',
+            'street' => 'Ленина, 1'
+        ]
+    ]
+];
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Доступ к элементам массива</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;li&gt;{{colors[0]}}&lt;/li&gt;
+    &lt;li&gt;{{colors[1]}}&lt;/li&gt;
+    &lt;li&gt;{{colors[2]}}&lt;/li&gt;
+&lt;/ul&gt;');
+
+$dom->variables = [
+    'colors' => ['Красный', 'Зеленый', 'Синий']
+];
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Метод vars() для установки переменных</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;p&gt;{{user.name}} - {{user.age}} лет&lt;/p&gt;');
+
+// Установка переменных через метод vars()
+$dom->vars('user.name', 'Иван');
+$dom->vars('user.age', 30);
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Метод fetch() для добавления данных</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;p&gt;{{name}} - {{role}}&lt;/p&gt;');
+
+// Добавляем данные постепенно
+$dom->fetch(['name' => 'Иван']);
+$dom->fetch(['role' => 'Разработчик']);
+
+echo $dom->outer();</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dom-manipulation" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Поиск элементов (DOM-манипуляции)</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">find() - поиск коллекции элементов</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p class="text"&gt;Первый параграф&lt;/p&gt;
+    &lt;p class="text"&gt;Второй параграф&lt;/p&gt;
+    &lt;p class="text"&gt;Третий параграф&lt;/p&gt;
+&lt;/div&gt;');
+
+// find() возвращает WbNodeList (коллекцию элементов)
+$paragraphs = $dom->find('.text');
+
+// Можно применять операции к коллекции
+foreach ($paragraphs as $p) {
+    $p->setAttribute('data-index', $p->getIndex());
+}</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">findOne() - поиск первого элемента</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;h1 id="title"&gt;Заголовок&lt;/h1&gt;
+    &lt;p&gt;Текст&lt;/p&gt;
+&lt;/div&gt;');
+
+// Находим первый элемент
+$title = $dom->findOne('#title');
+
+if ($title) {
+    // Изменяем содержимое
+    $dom->setInnerText($title, 'Новый заголовок');
+}
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">findAll() - поиск всех элементов</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;li&gt;Элемент 1&lt;/li&gt;
+    &lt;li&gt;Элемент 2&lt;/li&gt;
+    &lt;li&gt;Элемент 3&lt;/li&gt;
+&lt;/ul&gt;');
+
+// Находим все элементы li
+$items = $dom->findAll('li');
+
+foreach ($items as $index => $item) {
+    $dom->setInnerText($item, "Элемент " . ($index + 1));
+}</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="modification" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Модификация элементов</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">replace() - замена элемента</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div id="content"&gt;Старое содержимое&lt;/div&gt;');
+
+$element = $dom->findOne('#content');
+
+// Заменяем элемент на новый HTML
+$dom->replace($element, '&lt;section class="new-content"&gt;Новое содержимое&lt;/section&gt;');
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">setInnerHtml() - установка HTML содержимого</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div id="container"&gt;&lt;/div&gt;');
+
+$container = $dom->findOne('#container');
+
+// Устанавливаем HTML содержимое
+$dom->setInnerHtml($container, '&lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст параграфа&lt;/p&gt;');
+
+echo $dom->outer();
+// Вывод: &lt;div id="container"&gt;&lt;h2&gt;Заголовок&lt;/h2&gt;&lt;p&gt;Текст параграфа&lt;/p&gt;&lt;/div&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">setInnerText() - установка текстового содержимого</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div id="message"&gt;&lt;/div&gt;');
+
+$message = $dom->findOne('#message');
+
+// Устанавливаем текстовое содержимое (HTML будет экранирован)
+$dom->setInnerText($message, '&lt;script&gt;alert("XSS")&lt;/script&gt;');
+
+echo $dom->outer();
+// Вывод: &lt;div id="message"&gt;&amp;lt;script&amp;gt;alert("XSS")&amp;lt;/script&amp;gt;&lt;/div&gt;</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="conditions" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Условия (Conditional Rendering)</h2>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md mb-6">
+                    <p class="text-sm text-blue-700">
+                        <strong>💡 Conditional Rendering:</strong> wbDom поддерживает условное отображение элементов 
+                        на основе данных шаблона. Элементы рендерятся или скрываются в зависимости от значений переменных.
+                    </p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Атрибут if</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p if="{{showMessage}}"&gt;Сообщение видно&lt;/p&gt;
+    &lt;p if="{{!showMessage}}"&gt;Сообщение скрыто&lt;/p&gt;
+&lt;/div&gt;');
+
+$dom->variables = ['showMessage' => true];
+echo $dom->outer();
+// Вывод: &lt;div&gt;&lt;p&gt;Сообщение видно&lt;/p&gt;&lt;/div&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Атрибут else</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p if="{{isLoggedIn}}" else="Вы не авторизованы"&gt;
+        Добро пожаловать, {{user.name}}!
+    &lt;/p&gt;
+&lt;/div&gt;');
+
+$dom->variables = [
+    'isLoggedIn' => false,
+    'user' => ['name' => 'Иван']
+];
+echo $dom->outer();
+// Вывод: &lt;div&gt;&lt;p&gt;Вы не авторизованы&lt;/p&gt;&lt;/div&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Тег else</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p if="{{hasItems}}"&gt;
+        У вас есть {{itemsCount}} элементов
+    &lt;/p&gt;
+    &lt;else&gt;
+        &lt;p&gt;Список пуст&lt;/p&gt;
+    &lt;/else&gt;
+&lt;/div&gt;');
+
+$dom->variables = [
+    'hasItems' => false,
+    'itemsCount' => 0
+];
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Сложные условия</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;p if="{{age >= 18}}"&gt;Вы совершеннолетний&lt;/p&gt;
+    &lt;p if="{{age < 18}}"&gt;Вы несовершеннолетний&lt;/p&gt;
+    &lt;p if="{{role == \'admin\'}}"&gt;Вы администратор&lt;/p&gt;
+&lt;/div&gt;');
+
+$dom->variables = [
+    'age' => 25,
+    'role' => 'admin'
+];
+echo $dom->outer();</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="attributes" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Работа с атрибутами</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Проверка наличия класса</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div class="active item"&gt;Элемент&lt;/div&gt;');
+
+$element = $dom->findOne('div');
+
+if ($dom->hasClass($element, 'active')) {
+    echo "Элемент имеет класс 'active'";
+}</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Проверка наличия атрибута</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;input type="text" id="username" required&gt;');
+
+$input = $dom->findOne('#username');
+
+if ($dom->hasAttribute($input, 'required')) {
+    echo "Поле обязательно для заполнения";
+}</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="output" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Методы вывода</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">outer() - полный HTML</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div class="card"&gt;{{content}}&lt;/div&gt;');
+$dom->variables = ['content' => 'Текст карточки'];
+
+echo $dom->outer();
+// Вывод: &lt;div class="card"&gt;Текст карточки&lt;/div&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">html() - алиас для outer()</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;p&gt;{{text}}&lt;/p&gt;');
+$dom->variables = ['text' => 'Привет'];
+
+echo $dom->html(); // То же самое что outer()</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">inner() - внутреннее содержимое</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;&lt;p&gt;Текст&lt;/p&gt;&lt;/div&gt;');
+
+echo $dom->inner();
+// Вывод: &lt;p&gt;Текст&lt;/p&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">text() - только текст без HTML</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;&lt;h1&gt;Заголовок&lt;/h1&gt;&lt;p&gt;Текст&lt;/p&gt;&lt;/div&gt;');
+
+echo $dom->text();
+// Вывод: ЗаголовокТекст</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="custom-tags" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Кастомные теги (Server Components)</h2>
+                
+                <div class="bg-purple-50 border-l-4 border-purple-500 p-4 rounded-md mb-6">
+                    <p class="text-sm text-purple-700">
+                        <strong>💡 Server Components:</strong> Кастомные теги в wbDom — это переиспользуемые компоненты для 
+                        <strong>Server-Side Rendering</strong>. Они рендерятся на сервере PHP и возвращают готовый HTML, 
+                        что обеспечивает быструю загрузку страниц и SEO-оптимизацию.
+                    </p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Регистрация кастомного тега</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>// Создаем класс тега (Server Component)
+class tagMyCustom extends tagBase {
+    public function getTagName() {
+        return 'mycustom';
+    }
+    
+    // Метод render() возвращает готовый HTML
+    public function render($element, $data) {
+        $attributes = $element->attrs();
+        $name = $attributes['name'] ?? 'Гость';
+        
+        // Возвращаем готовый HTML для Server-Side Rendering
+        return "&lt;div class='custom-tag'&gt;Привет, {$name}!&lt;/div&gt;";
+    }
+}
+
+// Регистрируем тег
+$dom = new wbDom();
+$customTag = new tagMyCustom($dom);
+$dom->registerTag('mycustom', $customTag);
+
+// Используем в шаблоне
+$dom->fromText('&lt;mycustom name="Иван"&gt;&lt;/mycustom&gt;');
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Композиция компонентов</h3>
+                        <p class="mb-4 text-slate-700">
+                            Компоненты можно вкладывать друг в друга и передавать данные через атрибуты (props):
+                        </p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>// Компонент Card
+class tagCard extends tagBase {
+    public function getTagName() { return 'card'; }
+    
+    public function render($element, $data) {
+        $title = $element->attrs()['title'] ?? '';
+        $content = $element->inner(); // Получаем содержимое (children)
+        
+        return "&lt;div class='card'&gt;
+            &lt;h3&gt;{$title}&lt;/h3&gt;
+            &lt;div class='content'&gt;{$content}&lt;/div&gt;
+        &lt;/div&gt;";
+    }
+}
+
+// Использование с вложенными компонентами
+$dom->fromText('&lt;card title="Заголовок"&gt;
+    &lt;mycustom name="Иван"&gt;&lt;/mycustom&gt;
+&lt;/card&gt;');</code></div>
+                    </div>
+
+                    <div class="bg-purple-100 p-4 rounded">
+                        <p class="font-semibold text-purple-800 mb-2">💡 Преимущества Server Components:</p>
+                        <ul class="list-disc ml-6 text-sm text-purple-700 space-y-1">
+                            <li><strong>Чистый PHP</strong> - без необходимости Node.js или сборщиков</li>
+                            <li><strong>Мгновенный рендеринг</strong> - HTML генерируется на сервере без задержек</li>
+                            <li><strong>SEO-friendly</strong> - поисковые системы получают готовый HTML</li>
+                            <li><strong>Производительность</strong> - меньше нагрузки на клиент, быстрая загрузка страниц</li>
+                            <li><strong>Простота</strong> - знакомый синтаксис PHP без сложных инструментов сборки</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                        <p class="font-semibold text-blue-800 mb-2">Автоматическая загрузка модулей:</p>
+                        <p class="text-sm text-blue-700">
+                            wbDom автоматически загружает модули из папок:
+                        </p>
+                        <ol class="text-sm text-blue-700 ml-4 mt-2 list-decimal">
+                            <li><code>/modules</code> (приоритет)</li>
+                            <li><code>/engine/modules</code> (fallback)</li>
+                        </ol>
+                        <p class="text-sm text-blue-700 mt-2">
+                            Структура модуля: <code>modules/mytag/mytag.php</code> (класс tagMytag extends tagBase)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="api-integration" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Работа с API на уровне шаблонов</h2>
+                
+                <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-md mb-6">
+                    <p class="text-sm text-indigo-700">
+                        <strong>💡 API Integration:</strong> wbDom позволяет получать данные из API напрямую в шаблонах. 
+                        Это может быть как внутренний API вашего приложения, так и внешние REST API. Данные загружаются 
+                        на сервере во время рендеринга шаблона, что обеспечивает <strong>Server-Side Data Fetching</strong>.
+                    </p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Пример 1: Загрузка данных из внутреннего API</h3>
+                        <p class="mb-4 text-slate-700">
+                            Используйте класс <code>Api</code> для получения данных из вашего внутреннего API:
+                        </p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>&lt;?php
+require_once __DIR__ . '/wbdom/wbdom.php';
+require_once __DIR__ . '/api/api.php';
+
+// Создаем экземпляр API
+$api = new Api();
+
+// Получаем данные из API
+$users = $api->list(['@table' => 'users', '@limit' => 10]);
+
+// Создаем шаблон
+$template = '&lt;div class="users-list"&gt;
+    &lt;h2&gt;Список пользователей&lt;/h2&gt;
+    {{#users}}
+    &lt;div class="user-item"&gt;
+        &lt;h3&gt;{{name}}&lt;/h3&gt;
+        &lt;p&gt;{{email}}&lt;/p&gt;
+    &lt;/div&gt;
+    {{/users}}
+&lt;/div&gt;';
+
+$dom = new wbDom($template);
+$dom->variables = ['users' => $users];
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Пример 2: Кастомный тег для работы с API</h3>
+                        <p class="mb-4 text-slate-700">
+                            Создайте кастомный тег, который автоматически загружает данные из API:
+                        </p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>// Кастомный тег для загрузки данных из API
+class tagApiData extends tagBase {
+    public function getTagName() {
+        return 'apidata';
+    }
+    
+    public function render($element, $data) {
+        $attrs = $element->attrs();
+        $table = $attrs['table'] ?? null;
+        $id = $attrs['id'] ?? null;
+        
+        if (!$table) {
+            return '&lt;div class="error"&gt;Не указана таблица&lt;/div&gt;';
+        }
+        
+        // Загружаем данные из API
+        require_once __DIR__ . '/../api/api.php';
+        $api = new Api();
+        
+        if ($id) {
+            // Получаем одну запись
+            $item = $api->read(['@table' => $table, 'id' => $id]);
+            $items = $item ? [$item] : [];
+        } else {
+            // Получаем список записей
+            $items = $api->list(['@table' => $table, '@limit' => 10]);
+        }
+        
+        // Рендерим шаблон с данными
+        $template = $element->inner();
+        $dom = new wbDom($template);
+        $dom->variables = ['items' => $items];
+        
+        return $dom->outer();
+    }
+}
+
+// Регистрируем тег
+$dom = new wbDom();
+$dom->registerTag('apidata', new tagApiData($dom));
+
+// Используем в шаблоне
+$dom->fromText('&lt;apidata table="users"&gt;
+    {{#items}}
+    &lt;div class="user"&gt;{{name}} - {{email}}&lt;/div&gt;
+    {{/items}}
+&lt;/apidata&gt;');
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Пример 3: Загрузка данных из внешнего REST API</h3>
+                        <p class="mb-4 text-slate-700">
+                            Используйте <code>file_get_contents()</code> или <code>curl</code> для загрузки данных из внешних API:
+                        </p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>&lt;?php
+require_once __DIR__ . '/wbdom/wbdom.php';
+
+// Загружаем данные из внешнего API
+$apiUrl = 'https://api.example.com/users';
+$context = stream_context_create([
+    'http' => [
+        'method' => 'GET',
+        'header' => 'Content-Type: application/json'
+    ]
+]);
+
+$response = file_get_contents($apiUrl, false, $context);
+$users = json_decode($response, true);
+
+// Используем данные в шаблоне
+$template = '&lt;div class="users"&gt;
+    {{#users}}
+    &lt;div class="user-card"&gt;
+        &lt;h3&gt;{{name}}&lt;/h3&gt;
+        &lt;p&gt;{{email}}&lt;/p&gt;
+    &lt;/div&gt;
+    {{/users}}
+&lt;/div&gt;';
+
+$dom = new wbDom($template);
+$dom->variables = ['users' => $users ?? []];
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Пример 4: Кастомный тег для внешнего API</h3>
+                        <p class="mb-4 text-slate-700">
+                            Создайте переиспользуемый компонент для работы с внешними API:
+                        </p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>// Кастомный тег для внешнего API
+class tagExternalApi extends tagBase {
+    public function getTagName() {
+        return 'external-api';
+    }
+    
+    public function render($element, $data) {
+        $attrs = $element->attrs();
+        $url = $attrs['url'] ?? '';
+        $method = $attrs['method'] ?? 'GET';
+        
+        if (!$url) {
+            return '&lt;div class="error"&gt;Не указан URL API&lt;/div&gt;';
+        }
+        
+        // Выполняем HTTP-запрос
+        $context = stream_context_create([
+            'http' => [
+                'method' => $method,
+                'header' => 'Content-Type: application/json'
+            ]
+        ]);
+        
+        $response = @file_get_contents($url, false, $context);
+        
+        if ($response === false) {
+            return '&lt;div class="error"&gt;Ошибка загрузки данных&lt;/div&gt;';
+        }
+        
+        $apiData = json_decode($response, true);
+        
+        // Рендерим шаблон с данными
+        $template = $element->inner();
+        $dom = new wbDom($template);
+        $dom->variables = ['data' => $apiData ?? []];
+        
+        return $dom->outer();
+    }
+}
+
+// Использование
+$dom = new wbDom();
+$dom->registerTag('external-api', new tagExternalApi($dom));
+
+$dom->fromText('&lt;external-api url="https://api.example.com/posts"&gt;
+    {{#data}}
+    &lt;article&gt;
+        &lt;h2&gt;{{title}}&lt;/h2&gt;
+        &lt;p&gt;{{body}}&lt;/p&gt;
+    &lt;/article&gt;
+    {{/data}}
+&lt;/external-api&gt;');
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <p class="font-semibold text-green-800 mb-2">💡 Преимущества Server-Side Data Fetching:</p>
+                        <ul class="list-disc ml-6 text-sm text-green-700 space-y-1">
+                            <li><strong>Быстрая загрузка</strong> - данные загружаются на сервере до отправки HTML клиенту</li>
+                            <li><strong>SEO-оптимизация</strong> - поисковые системы видят полный контент</li>
+                            <li><strong>Кеширование</strong> - можно кешировать результаты API-запросов</li>
+                            <li><strong>Безопасность</strong> - API ключи и токены остаются на сервере</li>
+                            <li><strong>Производительность</strong> - меньше запросов от клиента, меньше нагрузка</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                        <p class="font-semibold text-blue-800 mb-2">⚠️ Рекомендации:</p>
+                        <ul class="list-disc ml-6 text-sm text-blue-700 space-y-1">
+                            <li>Используйте кеширование для часто запрашиваемых данных</li>
+                            <li>Обрабатывайте ошибки API-запросов</li>
+                            <li>Ограничивайте количество параллельных запросов</li>
+                            <li>Используйте таймауты для внешних API</li>
+                            <li>Логируйте ошибки для отладки</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="examples" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Практические примеры</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Пример 1: Карточка пользователя</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$template = '&lt;div class="user-card"&gt;
+    &lt;img src="{{user.avatar}}" alt="{{user.name}}" if="{{user.avatar}}"&gt;
+    &lt;h2&gt;{{user.name}}&lt;/h2&gt;
+    &lt;p&gt;{{user.email}}&lt;/p&gt;
+    &lt;p if="{{user.bio}}"&gt;{{user.bio}}&lt;/p&gt;
+    &lt;div if="{{user.isPremium}}"&gt;
+        &lt;span class="badge"&gt;Premium&lt;/span&gt;
+    &lt;/div&gt;
+&lt;/div&gt;';
+
+$dom = new wbDom($template);
+$dom->variables = [
+    'user' => [
+        'name' => 'Иван Иванов',
+        'email' => 'ivan@example.com',
+        'avatar' => '/images/avatar.jpg',
+        'bio' => 'Разработчик PHP',
+        'isPremium' => true
+    ]
+];
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Пример 2: Модификация существующего HTML</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>// Загружаем существующий HTML
+$html = file_get_contents('template.html');
+$dom = new wbDom($html);
+
+// Находим элементы и модифицируем их
+$title = $dom->findOne('h1');
+if ($title) {
+    $dom->setInnerText($title, 'Новый заголовок');
+}
+
+$links = $dom->findAll('a');
+foreach ($links as $link) {
+    $href = $link->getAttribute('href');
+    if ($href) {
+        $link->setAttribute('target', '_blank');
+    }
+}
+
+// Выводим модифицированный HTML
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Пример 3: Форма с условными полями</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$template = '&lt;form&gt;
+    &lt;input type="text" name="name" placeholder="Имя" required&gt;
+    
+    &lt;div if="{{showEmail}}"&gt;
+        &lt;input type="email" name="email" placeholder="Email"&gt;
+    &lt;/div&gt;
+    
+    &lt;div if="{{isCompany}}"&gt;
+        &lt;input type="text" name="company" placeholder="Название компании"&gt;
+    &lt;/div&gt;
+    
+    &lt;button type="submit"&gt;Отправить&lt;/button&gt;
+&lt;/form&gt;';
+
+$dom = new wbDom($template);
+$dom->variables = [
+    'showEmail' => true,
+    'isCompany' => false
+];
+
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Пример 4: Математические выражения</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;p&gt;Сумма: {{a + b}}, Произведение: {{a * b}}&lt;/p&gt;');
+
+$dom->variables = [
+    'a' => 10,
+    'b' => 5
+];
+
+echo $dom->outer();
+// Вывод: &lt;p&gt;Сумма: 15, Произведение: 50&lt;/p&gt;</code></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Навигация между разделами
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('[id^="introduction"], [id^="installation"], [id^="quick-start"], [id^="variables"], [id^="dom-manipulation"], [id^="modification"], [id^="conditions"], [id^="attributes"], [id^="output"], [id^="custom-tags"], [id^="api-integration"], [id^="examples"]');
+            
+            // Показываем первый раздел по умолчанию
+            if (sections.length > 0) {
+                sections[0].classList.remove('hidden');
+                sections[0].classList.add('block');
+            }
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Скрываем все разделы
+                    sections.forEach(section => {
+                        section.classList.add('hidden');
+                        section.classList.remove('block');
+                    });
+                    
+                    // Убираем активный стиль у всех ссылок
+                    navLinks.forEach(nl => nl.classList.remove('text-indigo-600', 'font-bold'));
+                    
+                    // Показываем выбранный раздел
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.remove('hidden');
+                        targetSection.classList.add('block');
+                        this.classList.add('text-indigo-600', 'font-bold');
+                    }
+                });
+            });
+            
+            // Обработка хэша в URL
+            if (window.location.hash) {
+                const hash = window.location.hash.substring(1);
+                const targetSection = document.getElementById(hash);
+                if (targetSection) {
+                    // Скрываем все разделы
+                    sections.forEach(section => {
+                        section.classList.add('hidden');
+                        section.classList.remove('block');
+                    });
+                    
+                    // Показываем целевой раздел
+                    targetSection.classList.remove('hidden');
+                    targetSection.classList.add('block');
+                    
+                    const targetLink = document.querySelector(`a[href="#${hash}"]`);
+                    if (targetLink) {
+                        navLinks.forEach(nl => nl.classList.remove('text-indigo-600', 'font-bold'));
+                        targetLink.classList.add('text-indigo-600', 'font-bold');
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
