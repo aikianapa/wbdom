@@ -13,6 +13,50 @@ class wbDom {
     private $replacements = []; // Замены для метода replace()
     private $localVariables = null; // локальные переменные для setValues()
     
+    // Сохраняем путь к директории wbdom при загрузке файла
+    // Используем realpath для получения реального пути без симлинков
+    private static $wbdomDir = null;
+    
+    private static function getWbdomDir() {
+        if (self::$wbdomDir === null) {
+            // Пробуем найти путь относительно DOCUMENT_ROOT или SCRIPT_FILENAME
+            $possiblePaths = [];
+            
+            // 1. Через DOCUMENT_ROOT (если установлен)
+            if (isset($_SERVER['DOCUMENT_ROOT']) && !empty($_SERVER['DOCUMENT_ROOT'])) {
+                $docRoot = rtrim($_SERVER['DOCUMENT_ROOT'], '/');
+                $possiblePaths[] = $docRoot . '/engine/wbdom';
+            }
+            
+            // 2. Через SCRIPT_FILENAME
+            if (isset($_SERVER['SCRIPT_FILENAME'])) {
+                $scriptDir = dirname($_SERVER['SCRIPT_FILENAME']);
+                $possiblePaths[] = $scriptDir . '/engine/wbdom';
+            }
+            
+            // 3. Через путь к файлу класса (fallback)
+            $reflection = new ReflectionClass('wbDom');
+            $filePath = $reflection->getFileName();
+            $realPath = realpath($filePath);
+            if ($realPath === false) {
+                $realPath = $filePath;
+            }
+            $possiblePaths[] = dirname($realPath);
+            
+            // Ищем первый существующий путь с модулями
+            foreach ($possiblePaths as $path) {
+                if (is_dir($path) && is_dir(dirname($path) . '/modules')) {
+                    self::$wbdomDir = $path;
+                    return self::$wbdomDir;
+                }
+            }
+            
+            // Если ничего не найдено, используем путь к файлу класса
+            self::$wbdomDir = dirname($realPath);
+        }
+        return self::$wbdomDir;
+    }
+    
     function __construct($template = '') {
         $this->template = $template;
         $this->loadModules();
@@ -256,9 +300,14 @@ class wbDom {
      */
     private function loadModules() {
         // Определяем папки для поиска модулей
+        // Используем сохраненный путь к директории wbdom
+        $wbdomDir = self::getWbdomDir(); // /var/www/wbnew/engine/wbdom
+        $engineDir = dirname($wbdomDir); // /var/www/wbnew/engine
+        $projectRoot = dirname($engineDir); // /var/www/wbnew
+        
         $modulesDirs = [
-            dirname(__DIR__) . '/modules', // /modules (приоритет)
-            __DIR__ . '/modules'           // /engine/modules (fallback)
+            $engineDir . '/modules', // /engine/modules (приоритет)
+            $projectRoot . '/modules' // /modules (fallback, если есть)
         ];
         
         // Сначала собираем все модули из обеих папок
@@ -292,7 +341,7 @@ class wbDom {
                     if (!isset($allModules[$dir]) || $priority < $allModules[$dir]['priority']) {
                         $allModules[$dir] = [
                             'file' => $moduleFile,
-                            'priority' => $priority, // 0 = /modules (приоритет), 1 = /engine/modules
+                            'priority' => $priority, // 0 = /engine/modules (приоритет), 1 = /modules
                             'className' => 'tag' . ucfirst($dir)
                         ];
                     }
@@ -301,29 +350,43 @@ class wbDom {
         }
         
         // Теперь загружаем модули, учитывая приоритет
-        // Сначала загружаем модули из /modules (приоритет 0)
+        // Сначала загружаем модули из /engine/modules (приоритет 0)
         foreach ($allModules as $dir => $moduleInfo) {
             if ($moduleInfo['priority'] !== 0) {
-                continue; // Пропускаем модули из /engine/modules
+                continue; // Пропускаем модули из /modules
             }
             
-            require_once($moduleInfo['file']);
-            
-            // Проверяем, что класс существует и начинается с 'tag'
-            if (class_exists($moduleInfo['className']) && strpos($moduleInfo['className'], 'tag') === 0) {
+            try {
+                if (!file_exists($moduleInfo['file'])) {
+                    continue;
+                }
+                
+                require_once($moduleInfo['file']);
+                
+                // Проверяем, что класс существует и начинается с 'tag'
+                if (!class_exists($moduleInfo['className']) || strpos($moduleInfo['className'], 'tag') !== 0) {
+                    continue;
+                }
+                
                 // Создаем экземпляр тега
                 $tagInstance = new $moduleInfo['className']($this);
                 $tagName = $tagInstance->getTagName();
                 
                 // Регистрируем тег
                 $this->tags[$tagName] = $tagInstance;
+            } catch (Exception $e) {
+                // Логируем ошибки загрузки модулей
+                error_log("Error loading module {$dir}: " . $e->getMessage());
+            } catch (Throwable $e) {
+                // Логируем все ошибки включая фатальные
+                error_log("Fatal error loading module {$dir}: " . $e->getMessage());
             }
         }
         
-        // Затем загружаем модули из /engine/modules (приоритет 1), если они еще не зарегистрированы
+        // Затем загружаем модули из /modules (приоритет 1), если они еще не зарегистрированы
         foreach ($allModules as $dir => $moduleInfo) {
             if ($moduleInfo['priority'] !== 1) {
-                continue; // Пропускаем модули из /modules
+                continue; // Пропускаем модули из /engine/modules
             }
             
             // Проверяем, не зарегистрирован ли уже тег с таким именем
@@ -332,16 +395,30 @@ class wbDom {
                 continue; // Пропускаем, так как уже зарегистрирован из приоритетной папки
             }
             
-            require_once($moduleInfo['file']);
-            
-            // Проверяем, что класс существует и начинается с 'tag'
-            if (class_exists($moduleInfo['className']) && strpos($moduleInfo['className'], 'tag') === 0) {
+            try {
+                if (!file_exists($moduleInfo['file'])) {
+                    continue;
+                }
+                
+                require_once($moduleInfo['file']);
+                
+                // Проверяем, что класс существует и начинается с 'tag'
+                if (!class_exists($moduleInfo['className']) || strpos($moduleInfo['className'], 'tag') !== 0) {
+                    continue;
+                }
+                
                 // Создаем экземпляр тега
                 $tagInstance = new $moduleInfo['className']($this);
                 $tagName = $tagInstance->getTagName();
                 
                 // Регистрируем тег
                 $this->tags[$tagName] = $tagInstance;
+            } catch (Exception $e) {
+                // Логируем ошибки загрузки модулей
+                error_log("Error loading module {$dir}: " . $e->getMessage());
+            } catch (Throwable $e) {
+                // Логируем все ошибки включая фатальные
+                error_log("Fatal error loading module {$dir}: " . $e->getMessage());
             }
         }
     }
@@ -652,6 +729,29 @@ class wbDom {
                         }
                     }
                 } else {
+                    // Проверяем, является ли это тегом модуля приложения
+                    if ($this->app && method_exists($this->app, 'moduleClass')) {
+                        $module = $this->app->moduleClass($tagName);
+                        if ($module !== null && method_exists($module, 'show')) {
+                            // Для модулей приложения проверяем глобальное условие if
+                            $globalIfResult = $this->processGlobalIf($child, $data);
+                            if ($globalIfResult !== null) {
+                                // Глобальное условие if сработало, используем его результат
+                                $result .= $globalIfResult;
+                                continue;
+                            }
+                            
+                            // Вызываем метод show() модуля и захватываем вывод
+                            ob_start();
+                            $module->show();
+                            $moduleOutput = ob_get_clean();
+                            
+                            // Заменяем тег на вывод модуля
+                            $result .= $moduleOutput;
+                            continue;
+                        }
+                    }
+                    
                     // Для обычных HTML тегов проверяем глобальное условие if
                     $globalIfResult = $this->processGlobalIf($child, $data);
                     if ($globalIfResult !== null) {
