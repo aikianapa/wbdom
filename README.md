@@ -275,6 +275,8 @@ echo $dom->outer();
 
 ## Условия (if/else)
 
+wbDom имеет **нативную поддержку** атрибута `if` для любого HTML-элемента. Элемент отображается только если условие истинно.
+
 ### Атрибут if
 
 ```php
@@ -284,6 +286,7 @@ $dom = new wbDom('<div>
 </div>');
 
 $dom->variables = ['showMessage' => true];
+$dom->fetch();
 echo $dom->outer();
 // Вывод: <div><p>Сообщение видно</p></div>
 ```
@@ -301,6 +304,7 @@ $dom->variables = [
     'isLoggedIn' => false,
     'user' => ['name' => 'Иван']
 ];
+$dom->fetch();
 echo $dom->outer();
 // Вывод: <div><p>Вы не авторизованы</p></div>
 ```
@@ -321,6 +325,7 @@ $dom->variables = [
     'hasItems' => false,
     'itemsCount' => 0
 ];
+$dom->fetch();
 echo $dom->outer();
 ```
 
@@ -337,8 +342,117 @@ $dom->variables = [
     'age' => 25,
     'role' => 'admin'
 ];
+$dom->fetch();
 echo $dom->outer();
 ```
+
+## Циклы (foreach)
+
+wbDom имеет **нативную поддержку** тега `<foreach>` для итерации по массивам и объектам. Циклы работают без дополнительных модулей.
+
+### Базовое использование
+
+```php
+$dom = new wbDom('<ul>
+    <foreach from="users" item="user">
+        <li>{{user.name}} - {{user.email}}</li>
+    </foreach>
+</ul>');
+
+$dom->variables = [
+    'users' => [
+        ['name' => 'Иван', 'email' => 'ivan@example.com'],
+        ['name' => 'Мария', 'email' => 'maria@example.com'],
+        ['name' => 'Петр', 'email' => 'petr@example.com']
+    ]
+];
+$dom->fetch();
+echo $dom->outer();
+```
+
+**Атрибуты:**
+- `from` - имя переменной с массивом для итерации
+- `item` - имя переменной для текущего элемента (по умолчанию: `item`)
+- `key` - имя переменной для ключа/индекса (по умолчанию: `key`)
+
+### Использование ключа в цикле
+
+```php
+$dom = new wbDom('<ul>
+    <foreach from="colors" item="color" key="index">
+        <li>{{index + 1}}. {{color}}</li>
+    </foreach>
+</ul>');
+
+$dom->variables = [
+    'colors' => ['Красный', 'Зеленый', 'Синий']
+];
+$dom->fetch();
+echo $dom->outer();
+// Вывод: <ul>
+//   <li>1. Красный</li>
+//   <li>2. Зеленый</li>
+//   <li>3. Синий</li>
+// </ul>
+```
+
+### Вложенные циклы
+
+```php
+$dom = new wbDom('<div>
+    <foreach from="categories" item="category">
+        <h2>{{category.name}}</h2>
+        <ul>
+            <foreach from="category.items" item="item">
+                <li>{{item.title}}</li>
+            </foreach>
+        </ul>
+    </foreach>
+</div>');
+
+$dom->variables = [
+    'categories' => [
+        [
+            'name' => 'Категория 1',
+            'items' => [['title' => 'Товар 1'], ['title' => 'Товар 2']]
+        ],
+        [
+            'name' => 'Категория 2',
+            'items' => [['title' => 'Товар 3']]
+        ]
+    ]
+];
+$dom->fetch();
+echo $dom->outer();
+```
+
+### Условный рендеринг в цикле
+
+```php
+$dom = new wbDom('<ul>
+    <foreach from="products" item="product">
+        <li if="{{product.inStock}}">
+            {{product.name}} - {{product.price}} руб.
+        </li>
+    </foreach>
+</ul>');
+
+$dom->variables = [
+    'products' => [
+        ['name' => 'Товар 1', 'price' => 100, 'inStock' => true],
+        ['name' => 'Товар 2', 'price' => 200, 'inStock' => false],
+        ['name' => 'Товар 3', 'price' => 300, 'inStock' => true]
+    ]
+];
+$dom->fetch();
+echo $dom->outer();
+```
+
+**Особенности:**
+- Поддерживает массивы и объекты, реализующие интерфейс `Traversable`
+- Локальные переменные `item` и `key` доступны только внутри цикла
+- Можно использовать вложенные циклы с разными именами переменных
+- Работает совместно с атрибутом `if` для условного рендеринга
 
 ## Работа с атрибутами
 

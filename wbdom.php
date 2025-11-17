@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__ . '/WbParser.php');
+require_once(__DIR__ . '/tagBase.php');
 
 class wbDom {
     public $app;
@@ -524,6 +525,105 @@ class wbDom {
             if ($child instanceof WbElement) {
                 $tagName = $child->tag();
                 
+                // Нативная поддержка тега if
+                if (strtolower($tagName) === 'if') {
+                    // Компилируем атрибуты
+                    $attrs = [];
+                    foreach ($child->attrs() as $attrName => $attrValue) {
+                        $attrs[$attrName] = $this->compileVariables($attrValue, $data);
+                    }
+                    
+                    $trueCondition = $attrs['true'] ?? null;
+                    $falseCondition = $attrs['false'] ?? null;
+                    
+                    $isTrue = $trueCondition !== null;
+                    $isFalse = $falseCondition !== null;
+                    
+                    $condition = $isTrue ? $trueCondition : $falseCondition;
+                    
+                    // Вычисляем условие
+                    $conditionResult = $this->evaluateCondition($condition, $data);
+                    
+                    // Инвертируем результат если используется false="..."
+                    if ($isFalse) {
+                        $conditionResult = !$conditionResult;
+                    }
+                    
+                    // Разделяем дочерние элементы на блок if и блок else
+                    $children = $child->getChildren();
+                    $ifBlockElements = [];
+                    $elseBlockElements = [];
+                    $foundElse = false;
+                    
+                    foreach ($children as $grandChild) {
+                        if ($grandChild instanceof WbElement && strtolower($grandChild->tag()) === 'else') {
+                            $foundElse = true;
+                            continue;
+                        }
+                        
+                        if ($foundElse) {
+                            $elseBlockElements[] = $grandChild;
+                        } else {
+                            $ifBlockElements[] = $grandChild;
+                        }
+                    }
+                    
+                    // Выбираем нужный блок
+                    $selectedElements = $conditionResult ? $ifBlockElements : $elseBlockElements;
+                    
+                    // Компилируем выбранный блок
+                    $ifResult = '';
+                    foreach ($selectedElements as $selectedChild) {
+                        if ($selectedChild instanceof WbElement) {
+                            $ifResult .= $this->processNode($selectedChild, $data);
+                        } elseif ($selectedChild instanceof WbText) {
+                            $ifResult .= $this->compileVariables($selectedChild->getContent(), $data);
+                        }
+                    }
+                    
+                    $result .= $ifResult;
+                    continue;
+                }
+                
+                // Нативная поддержка тега foreach
+                if (strtolower($tagName) === 'foreach') {
+                    // Проверяем глобальное условие if
+                    $globalIfResult = $this->processGlobalIf($child, $data);
+                    if ($globalIfResult !== null) {
+                        $result .= $globalIfResult;
+                        continue;
+                    }
+                    
+                    // Компилируем атрибуты
+                    $attrs = [];
+                    foreach ($child->attrs() as $attrName => $attrValue) {
+                        $attrs[$attrName] = $this->compileVariables($attrValue, $data);
+                    }
+                    
+                    $from = $attrs['from'] ?? '';
+                    $itemName = $attrs['item'] ?? 'item';
+                    $keyName = $attrs['key'] ?? 'key';
+                    
+                    // Получаем данные для итерации (используем getValue напрямую для работы с переданным $data)
+                    $items = $this->getValue($from, $data);
+                    $foreachResult = '';
+                    
+                    if (is_array($items) || $items instanceof \Traversable) {
+                        foreach ($items as $key => $item) {
+                            // Создаем локальный контекст данных для итерации
+                            $localData = $data;
+                            $localData[$itemName] = $item;
+                            $localData[$keyName] = $key;
+                            
+                            // Рекурсивно обрабатываем дочерние узлы с локальным контекстом
+                            $foreachResult .= $this->processNode($child, $localData);
+                        }
+                    }
+                    
+                    $result .= $foreachResult;
+                    continue;
+                }
+                
                 // Проверяем, есть ли обработчик для этого тега
                 if (isset($this->tags[$tagName])) {
                     // Для кастомных тегов сначала проверяем глобальное условие if
@@ -892,12 +992,13 @@ class wbDom {
         }
         
         $condition = $attributes['if'];
-        $conditionResult = $this->evaluateCondition($condition, $this->variables);
+        // Используем $data вместо $this->variables для поддержки локальных переменных
+        $conditionResult = $this->evaluateCondition($condition, $data);
         
         if (!$conditionResult) {
             // Условие false - проверяем есть ли else
             if (isset($attributes['else'])) {
-                $elseValue = $this->compileContent($attributes['else'], $this->variables);
+                $elseValue = $this->compileContent($attributes['else'], $data);
                 
                 // Для тега variable обрабатываем else по-особому
                 if (strtolower($element->tag()) === 'variable') {
@@ -929,16 +1030,13 @@ class wbDom {
             return '';
         } else {
             // Условие true - для тега variable устанавливаем обычные значения
-            if (strtolower($element->getTagName()) === 'variable') {
+            if (strtolower($element->tag()) === 'variable') {
                 $this->processVariableTrue($element, $data);
                 return ''; // variable не выводит контент
             }
             // Для других тегов продолжаем обычную обработку
             return null;
         }
-        
-        // Условие true - продолжаем обычную обработку
-        return null;
     }
     
     /**
@@ -1023,9 +1121,35 @@ class wbDom {
      * Заменяет переменные в условии на их значения (глобальная функция)
      */
     private function replaceVariables($condition, $data) {
+        // Сначала извлекаем строковые литералы, чтобы не заменять их содержимое
+        $stringLiterals = [];
+        $stringIndex = 0;
+        
+        // Обрабатываем одинарные кавычки
+        $condition = preg_replace_callback("/'([^'\\\\]|\\\\.)*'/", function($matches) use (&$stringLiterals, &$stringIndex) {
+            $placeholder = "__STRING_LITERAL_{$stringIndex}__";
+            $stringLiterals[$placeholder] = $matches[0];
+            $stringIndex++;
+            return $placeholder;
+        }, $condition);
+        
+        // Обрабатываем двойные кавычки
+        $condition = preg_replace_callback('/"([^"\\\\]|\\\\.)*"/', function($matches) use (&$stringLiterals, &$stringIndex) {
+            $placeholder = "__STRING_LITERAL_{$stringIndex}__";
+            $stringLiterals[$placeholder] = $matches[0];
+            $stringIndex++;
+            return $placeholder;
+        }, $condition);
+        
         // Заменяем переменные вида: idx, person.age, arr[0], etc.
-        $condition = preg_replace_callback('/\b([a-zA-Z_][a-zA-Z0-9_\.]*(?:\[[^\]]+\])?)\b/', function($matches) use ($data) {
+        // Исключаем плейсхолдеры строковых литералов
+        $condition = preg_replace_callback('/\b([a-zA-Z_][a-zA-Z0-9_\.]*(?:\[[^\]]+\])?)\b/', function($matches) use ($data, $stringLiterals) {
             $varName = $matches[1];
+            
+            // Пропускаем плейсхолдеры строковых литералов
+            if (strpos($varName, '__STRING_LITERAL_') === 0) {
+                return $varName;
+            }
             
             // Пропускаем зарезервированные слова
             $reserved = ['true', 'false', 'null', 'and', 'or', 'not'];
@@ -1051,6 +1175,11 @@ class wbDom {
                 return 'null';
             }
         }, $condition);
+        
+        // Восстанавливаем строковые литералы
+        foreach ($stringLiterals as $placeholder => $literal) {
+            $condition = str_replace($placeholder, $literal, $condition);
+        }
         
         return $condition;
     }

@@ -23,6 +23,7 @@
                     <li><a href="#dom-manipulation" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/dom-manipulation.svg'; ?>Поиск элементов</a></li>
                     <li><a href="#modification" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/modification.svg'; ?>Модификация элементов</a></li>
                     <li><a href="#conditions" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/conditions.svg'; ?>Условия</a></li>
+                    <li><a href="#loops" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/conditions.svg'; ?>Циклы</a></li>
                     <li><a href="#attributes" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/attributes.svg'; ?>Работа с атрибутами</a></li>
                     <li><a href="#output" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/output.svg'; ?>Методы вывода</a></li>
                     <li><a href="#custom-tags" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/custom-tags.svg'; ?>Кастомные теги</a></li>
@@ -74,10 +75,41 @@
                 
                 <div class="space-y-6">
                     <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-6 rounded-lg shadow-md border-l-4 border-indigo-500">
-                        <h3 class="text-2xl font-bold mb-4 text-indigo-900">Подключение библиотеки</h3>
-                        <p class="mb-3 text-slate-700">Просто подключите файл wbdom.php в начале вашего приложения:</p>
+                        <h3 class="text-2xl font-bold mb-4 text-indigo-900">Шаг 1: Клонирование репозитория</h3>
+                        <p class="mb-3 text-slate-700">Клонируйте репозиторий wbDom на ваш сервер:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>git clone https://gitflic.ru/project/digiport/wbdom.git</code></div>
+                        
+                        <p class="mb-3 text-slate-700 mt-4">Или добавьте как подмодуль в существующий проект:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>git submodule add https://gitflic.ru/project/digiport/wbdom.git wbdom</code></div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg shadow-md border-l-4 border-green-500">
+                        <h3 class="text-2xl font-bold mb-4 text-green-900">Шаг 2: Подключение библиотеки</h3>
+                        <p class="mb-3 text-slate-700">Подключите файл wbdom.php в начале вашего приложения:</p>
                         
                         <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>require_once __DIR__ . '/wbdom/wbdom.php';</code></div>
+                        
+                        <div class="bg-green-100 p-3 rounded mt-3">
+                            <p class="text-sm font-semibold text-green-800">💡 Путь к файлу:</p>
+                            <p class="text-sm text-green-700 mt-1">
+                                Убедитесь, что путь к файлу соответствует структуре вашего проекта. 
+                                Если вы клонировали репозиторий в корневую директорию проекта, используйте путь выше.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-lg shadow-md border-l-4 border-purple-500">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-900">Шаг 3: Обновление кода</h3>
+                        <p class="mb-3 text-slate-700">Для обновления библиотеки до последней версии выполните:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>cd wbdom
+git pull origin main</code></div>
+                        
+                        <p class="mb-3 text-slate-700 mt-4">Если используете подмодуль:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>git submodule update --remote wbdom</code></div>
                     </div>
                 </div>
             </div>
@@ -361,11 +393,19 @@ echo $dom->outer();
                         <strong>💡 Conditional Rendering:</strong> wbDom поддерживает условное отображение элементов 
                         на основе данных шаблона. Элементы рендерятся или скрываются в зависимости от значений переменных.
                     </p>
+                    <p class="text-sm text-blue-700 mt-2">
+                        wbDom имеет встроенную поддержку атрибута <code>if</code> для HTML-элементов 
+                        и тега <code>&lt;if&gt;</code> для условного рендеринга блоков контента.
+                    </p>
                 </div>
                 
                 <div class="space-y-6">
                     <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
                         <h3 class="text-xl font-bold mb-4 text-slate-900">Атрибут if</h3>
+                        <p class="mb-3 text-slate-700">
+                            wbDom имеет встроенную поддержку атрибута <code>if</code> для любого HTML-элемента. 
+                            Элемент отображается только если условие истинно.
+                        </p>
                         
                         <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
     &lt;p if="{{showMessage}}"&gt;Сообщение видно&lt;/p&gt;
@@ -373,8 +413,78 @@ echo $dom->outer();
 &lt;/div&gt;');
 
 $dom->variables = ['showMessage' => true];
+$dom->fetch();
 echo $dom->outer();
 // Вывод: &lt;div&gt;&lt;p&gt;Сообщение видно&lt;/p&gt;&lt;/div&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Тег &lt;if&gt;</h3>
+                        <p class="mb-3 text-slate-700">
+                            wbDom имеет встроенную поддержку тега <code>&lt;if&gt;</code> для условного рендеринга блоков контента. 
+                            Тег поддерживает атрибуты <code>true</code> и <code>false</code>, а также вложенный тег <code>&lt;else&gt;</code>.
+                        </p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;if true="{{isLoggedIn}}"&gt;
+        &lt;p&gt;Добро пожаловать, {{user.name}}!&lt;/p&gt;
+    &lt;/if&gt;
+&lt;/div&gt;');
+
+$dom->variables = [
+    'isLoggedIn' => true,
+    'user' => ['name' => 'Иван']
+];
+$dom->fetch();
+echo $dom->outer();
+// Вывод: &lt;div&gt;&lt;p&gt;Добро пожаловать, Иван!&lt;/p&gt;&lt;/div&gt;</code></div>
+                        
+                        <p class="text-sm text-slate-600 mt-3">
+                            <strong>Атрибуты:</strong>
+                        </p>
+                        <ul class="list-disc ml-6 text-sm text-slate-600 space-y-1">
+                            <li><code>true</code> - условие для отображения блока (если условие истинно)</li>
+                            <li><code>false</code> - условие для отображения блока (если условие ложно)</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Тег &lt;if&gt; с &lt;else&gt;</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;if true="{{isLoggedIn}}"&gt;
+        &lt;p&gt;Добро пожаловать, {{user.name}}!&lt;/p&gt;
+        &lt;else&gt;
+            &lt;p&gt;Вы не авторизованы&lt;/p&gt;
+        &lt;/else&gt;
+    &lt;/if&gt;
+&lt;/div&gt;');
+
+$dom->variables = [
+    'isLoggedIn' => false,
+    'user' => ['name' => 'Иван']
+];
+$dom->fetch();
+echo $dom->outer();
+// Вывод: &lt;div&gt;&lt;p&gt;Вы не авторизованы&lt;/p&gt;&lt;/div&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Использование атрибута false</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;if false="{{isGuest}}"&gt;
+        &lt;p&gt;Контент для авторизованных пользователей&lt;/p&gt;
+        &lt;else&gt;
+            &lt;p&gt;Пожалуйста, войдите в систему&lt;/p&gt;
+        &lt;/else&gt;
+    &lt;/if&gt;
+&lt;/div&gt;');
+
+$dom->variables = ['isGuest' => true];
+$dom->fetch();
+echo $dom->outer();
+// Вывод: &lt;div&gt;&lt;p&gt;Пожалуйста, войдите в систему&lt;/p&gt;&lt;/div&gt;</code></div>
                     </div>
 
                     <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
@@ -390,27 +500,9 @@ $dom->variables = [
     'isLoggedIn' => false,
     'user' => ['name' => 'Иван']
 ];
+$dom->fetch();
 echo $dom->outer();
 // Вывод: &lt;div&gt;&lt;p&gt;Вы не авторизованы&lt;/p&gt;&lt;/div&gt;</code></div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
-                        <h3 class="text-xl font-bold mb-4 text-slate-900">Тег else</h3>
-                        
-                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
-    &lt;p if="{{hasItems}}"&gt;
-        У вас есть {{itemsCount}} элементов
-    &lt;/p&gt;
-    &lt;else&gt;
-        &lt;p&gt;Список пуст&lt;/p&gt;
-    &lt;/else&gt;
-&lt;/div&gt;');
-
-$dom->variables = [
-    'hasItems' => false,
-    'itemsCount' => 0
-];
-echo $dom->outer();</code></div>
                     </div>
 
                     <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
@@ -426,7 +518,145 @@ $dom->variables = [
     'age' => 25,
     'role' => 'admin'
 ];
+$dom->fetch();
 echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <p class="font-semibold text-green-800 mb-2">💡 Особенности:</p>
+                        <ul class="list-disc ml-6 text-sm text-green-700 space-y-1">
+                            <li>Атрибут <code>if</code> работает на любом HTML-элементе</li>
+                            <li>Тег <code>&lt;if&gt;</code> поддерживает атрибуты <code>true</code> и <code>false</code></li>
+                            <li>Можно использовать вложенный тег <code>&lt;else&gt;</code> внутри <code>&lt;if&gt;</code></li>
+                            <li>Поддерживаются сложные условия с операторами сравнения (<code>==</code>, <code>!=</code>, <code>&gt;=</code>, <code>&lt;</code> и т.д.)</li>
+                            <li>Работает с переменными, включая строковые литералы в кавычках</li>
+                            <li>Встроенная поддержка - не требует дополнительных модулей</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loops" class="hidden">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900">Циклы (Loops)</h2>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md mb-6">
+                    <p class="text-sm text-blue-700">
+                        <strong>💡 Циклы:</strong> wbDom имеет встроенную поддержку тега <code>&lt;foreach&gt;</code> 
+                        для итерации по массивам и объектам. Циклы работают без дополнительных модулей.
+                    </p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Базовое использование foreach</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;foreach from="users" item="user"&gt;
+        &lt;li&gt;{{user.name}} - {{user.email}}&lt;/li&gt;
+    &lt;/foreach&gt;
+&lt;/ul&gt;');
+
+$dom->variables = [
+    'users' => [
+        ['name' => 'Иван', 'email' => 'ivan@example.com'],
+        ['name' => 'Мария', 'email' => 'maria@example.com'],
+        ['name' => 'Петр', 'email' => 'petr@example.com']
+    ]
+];
+$dom->fetch();
+echo $dom->outer();</code></div>
+                        
+                        <p class="text-sm text-slate-600 mt-3">
+                            <strong>Атрибуты:</strong>
+                        </p>
+                        <ul class="list-disc ml-6 text-sm text-slate-600 space-y-1">
+                            <li><code>from</code> - имя переменной с массивом для итерации</li>
+                            <li><code>item</code> - имя переменной для текущего элемента (по умолчанию: <code>item</code>)</li>
+                            <li><code>key</code> - имя переменной для ключа/индекса (по умолчанию: <code>key</code>)</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Использование ключа в цикле</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;foreach from="colors" item="color" key="index"&gt;
+        &lt;li&gt;{{index + 1}}. {{color}}&lt;/li&gt;
+    &lt;/foreach&gt;
+&lt;/ul&gt;');
+
+$dom->variables = [
+    'colors' => ['Красный', 'Зеленый', 'Синий']
+];
+$dom->fetch();
+echo $dom->outer();
+// Вывод: &lt;ul&gt;
+//   &lt;li&gt;1. Красный&lt;/li&gt;
+//   &lt;li&gt;2. Зеленый&lt;/li&gt;
+//   &lt;li&gt;3. Синий&lt;/li&gt;
+// &lt;/ul&gt;</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Вложенные циклы</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;div&gt;
+    &lt;foreach from="categories" item="category"&gt;
+        &lt;h2&gt;{{category.name}}&lt;/h2&gt;
+        &lt;ul&gt;
+            &lt;foreach from="category.items" item="item"&gt;
+                &lt;li&gt;{{item.title}}&lt;/li&gt;
+            &lt;/foreach&gt;
+        &lt;/ul&gt;
+    &lt;/foreach&gt;
+&lt;/div&gt;');
+
+$dom->variables = [
+    'categories' => [
+        [
+            'name' => 'Категория 1',
+            'items' => [['title' => 'Товар 1'], ['title' => 'Товар 2']]
+        ],
+        [
+            'name' => 'Категория 2',
+            'items' => [['title' => 'Товар 3']]
+        ]
+    ]
+];
+$dom->fetch();
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold mb-4 text-slate-900">Условный рендеринг в цикле</h3>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-4"><code>$dom = new wbDom('&lt;ul&gt;
+    &lt;foreach from="products" item="product"&gt;
+        &lt;li if="{{product.inStock}}"&gt;
+            {{product.name}} - {{product.price}} руб.
+        &lt;/li&gt;
+    &lt;/foreach&gt;
+&lt;/ul&gt;');
+
+$dom->variables = [
+    'products' => [
+        ['name' => 'Товар 1', 'price' => 100, 'inStock' => true],
+        ['name' => 'Товар 2', 'price' => 200, 'inStock' => false],
+        ['name' => 'Товар 3', 'price' => 300, 'inStock' => true]
+    ]
+];
+$dom->fetch();
+echo $dom->outer();</code></div>
+                    </div>
+
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <p class="font-semibold text-green-800 mb-2">💡 Особенности:</p>
+                        <ul class="list-disc ml-6 text-sm text-green-700 space-y-1">
+                            <li>Поддерживает массивы и объекты, реализующие интерфейс <code>Traversable</code></li>
+                            <li>Локальные переменные <code>item</code> и <code>key</code> доступны только внутри цикла</li>
+                            <li>Можно использовать вложенные циклы с разными именами переменных</li>
+                            <li>Работает совместно с атрибутом <code>if</code> для условного рендеринга</li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -928,60 +1158,68 @@ echo $dom->outer();
         // Навигация между разделами
         document.addEventListener('DOMContentLoaded', function() {
             const navLinks = document.querySelectorAll('.nav-link');
-            const sections = document.querySelectorAll('[id^="introduction"], [id^="installation"], [id^="quick-start"], [id^="variables"], [id^="dom-manipulation"], [id^="modification"], [id^="conditions"], [id^="attributes"], [id^="output"], [id^="custom-tags"], [id^="api-integration"], [id^="examples"]');
+            const sections = document.querySelectorAll('[id^="introduction"], [id^="installation"], [id^="quick-start"], [id^="variables"], [id^="dom-manipulation"], [id^="modification"], [id^="conditions"], [id^="loops"], [id^="attributes"], [id^="output"], [id^="custom-tags"], [id^="api-integration"], [id^="examples"]');
             
-            // Показываем первый раздел по умолчанию
-            if (sections.length > 0) {
-                sections[0].classList.remove('hidden');
-                sections[0].classList.add('block');
+            function showSection(sectionId) {
+                // Скрываем все разделы
+                sections.forEach(section => {
+                    section.classList.add('hidden');
+                    section.classList.remove('block');
+                });
+                
+                // Убираем активный стиль у всех ссылок
+                navLinks.forEach(nl => nl.classList.remove('text-indigo-600', 'font-bold'));
+                
+                // Показываем целевой раздел
+                const targetSection = document.getElementById(sectionId);
+                if (targetSection) {
+                    targetSection.classList.remove('hidden');
+                    targetSection.classList.add('block');
+                    
+                    // Устанавливаем активный стиль для ссылки
+                    const targetLink = document.querySelector(`a[href="#${sectionId}"]`);
+                    if (targetLink) {
+                        targetLink.classList.add('text-indigo-600', 'font-bold');
+                    }
+                    
+                    // Прокручиваем к секции
+                    setTimeout(() => {
+                        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                }
+            }
+            
+            // Показываем первый раздел по умолчанию, если нет хэша
+            if (!window.location.hash) {
+                if (sections.length > 0) {
+                    showSection(sections[0].id);
+                }
             }
             
             navLinks.forEach(link => {
                 link.addEventListener('click', function(e) {
                     e.preventDefault();
-                    
-                    // Скрываем все разделы
-                    sections.forEach(section => {
-                        section.classList.add('hidden');
-                        section.classList.remove('block');
-                    });
-                    
-                    // Убираем активный стиль у всех ссылок
-                    navLinks.forEach(nl => nl.classList.remove('text-indigo-600', 'font-bold'));
-                    
-                    // Показываем выбранный раздел
                     const targetId = this.getAttribute('href').substring(1);
-                    const targetSection = document.getElementById(targetId);
-                    if (targetSection) {
-                        targetSection.classList.remove('hidden');
-                        targetSection.classList.add('block');
-                        this.classList.add('text-indigo-600', 'font-bold');
-                    }
+                    window.location.hash = targetId;
+                    showSection(targetId);
                 });
             });
             
-            // Обработка хэша в URL
-            if (window.location.hash) {
+            // Обработка хэша в URL при загрузке страницы
+            function handleHash() {
                 const hash = window.location.hash.substring(1);
-                const targetSection = document.getElementById(hash);
-                if (targetSection) {
-                    // Скрываем все разделы
-                    sections.forEach(section => {
-                        section.classList.add('hidden');
-                        section.classList.remove('block');
-                    });
-                    
-                    // Показываем целевой раздел
-                    targetSection.classList.remove('hidden');
-                    targetSection.classList.add('block');
-                    
-                    const targetLink = document.querySelector(`a[href="#${hash}"]`);
-                    if (targetLink) {
-                        navLinks.forEach(nl => nl.classList.remove('text-indigo-600', 'font-bold'));
-                        targetLink.classList.add('text-indigo-600', 'font-bold');
-                    }
+                if (hash) {
+                    showSection(hash);
+                } else if (sections.length > 0) {
+                    showSection(sections[0].id);
                 }
             }
+            
+            // Обработка изменения хэша (при перезагрузке или изменении вручную)
+            window.addEventListener('hashchange', handleHash);
+            
+            // Обработка хэша при загрузке страницы
+            handleHash();
         });
     </script>
 </body>
