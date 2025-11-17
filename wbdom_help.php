@@ -36,9 +36,9 @@
             <div id="introduction" class="block">
                 <h2 class="text-3xl font-bold mb-4 text-slate-900">Введение</h2>
                 <p class="mb-4 text-lg text-slate-600">
-                    <strong>wbDom</strong> — это мощная библиотека для <strong>Server-Side Rendering (SSR)</strong> и работы с HTML шаблонами в PHP. 
-                    Она предоставляет jQuery-подобный API для поиска, модификации и компиляции HTML-шаблонов с поддержкой 
-                    переменных, условий и кастомных тегов. Идеально подходит для создания <strong>компонентных шаблонов</strong> 
+                    <strong>wbDom</strong> — это мощный шаблонизатор для <strong>Server-Side Rendering (SSR)</strong> и работы с HTML шаблонами в PHP. 
+                    Библиотека предоставляет jQuery-подобный API для поиска, модификации и компиляции HTML-шаблонов с поддержкой 
+                    переменных, условий (if/else), циклов (foreach) и кастомных тегов. Идеально подходит для создания <strong>компонентных шаблонов</strong> 
                     и реализации паттерна <strong>Template Engine</strong> в PHP-приложениях.
                 </p>
                 
