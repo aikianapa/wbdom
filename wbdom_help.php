@@ -105,7 +105,7 @@
                         <p class="mb-3 text-slate-700">Для обновления библиотеки до последней версии выполните:</p>
                         
                         <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>cd wbdom
-git pull origin main</code></div>
+git pull origin master</code></div>
                         
                         <p class="mb-3 text-slate-700 mt-4">Если используете подмодуль:</p>
                         
