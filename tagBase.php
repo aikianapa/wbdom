@@ -15,7 +15,16 @@ abstract class tagBase {
     /**
      * Возвращает имя тега (без префикса tag)
      */
-    abstract public function getTagName();
+    /**
+     * Возвращает имя тега
+     */
+    public function getTagName() {
+        // получить имя класса, убрать tag вначале и перевести в нижний регистр
+        $className = get_class($this);
+        $className = str_replace('tag', '', $className);
+        $className = strtolower($className);
+        return $className;
+    }
     
     /**
      * Обрабатывает элемент DOM

@@ -2,6 +2,9 @@
 
 require_once(__DIR__ . '/WbParser.php');
 require_once(__DIR__ . '/tagBase.php');
+require_once(__DIR__ . '/tagForeach.php');
+require_once(__DIR__ . '/tagIf.php');
+require_once(__DIR__ . '/tagInclude.php');
 
 class wbDom {
     public $app;
@@ -59,6 +62,7 @@ class wbDom {
     
     function __construct($template = '') {
         $this->template = $template;
+        $this->registerBuiltinTags();
         $this->loadModules();
     }
     
@@ -275,6 +279,28 @@ class wbDom {
      */
     public function registerTag($tagName, $tagInstance) {
         $this->tags[$tagName] = $tagInstance;
+    }
+
+    /**
+     * Регистрирует встроенные теги wbdom
+     */
+    private function registerBuiltinTags() {
+        $builtinClasses = [
+            'tagForeach' => __DIR__ . '/tagForeach.php',
+            'tagIf' => __DIR__ . '/tagIf.php',
+            'tagInclude' => __DIR__ . '/tagInclude.php',
+        ];
+
+        foreach ($builtinClasses as $class => $path) {
+            if (!class_exists($class) && file_exists($path)) {
+                require_once $path;
+            }
+
+            if (class_exists($class)) {
+                $instance = new $class($this);
+                $this->registerTag($instance->getTagName(), $instance);
+            }
+        }
     }
     
     /**
@@ -601,105 +627,6 @@ class wbDom {
         foreach ($node->getChildren() as $child) {
             if ($child instanceof WbElement) {
                 $tagName = $child->tag();
-                
-                // Нативная поддержка тега if
-                if (strtolower($tagName) === 'if') {
-                    // Компилируем атрибуты
-                    $attrs = [];
-                    foreach ($child->attrs() as $attrName => $attrValue) {
-                        $attrs[$attrName] = $this->compileVariables($attrValue, $data);
-                    }
-                    
-                    $trueCondition = $attrs['true'] ?? null;
-                    $falseCondition = $attrs['false'] ?? null;
-                    
-                    $isTrue = $trueCondition !== null;
-                    $isFalse = $falseCondition !== null;
-                    
-                    $condition = $isTrue ? $trueCondition : $falseCondition;
-                    
-                    // Вычисляем условие
-                    $conditionResult = $this->evaluateCondition($condition, $data);
-                    
-                    // Инвертируем результат если используется false="..."
-                    if ($isFalse) {
-                        $conditionResult = !$conditionResult;
-                    }
-                    
-                    // Разделяем дочерние элементы на блок if и блок else
-                    $children = $child->getChildren();
-                    $ifBlockElements = [];
-                    $elseBlockElements = [];
-                    $foundElse = false;
-                    
-                    foreach ($children as $grandChild) {
-                        if ($grandChild instanceof WbElement && strtolower($grandChild->tag()) === 'else') {
-                            $foundElse = true;
-                            continue;
-                        }
-                        
-                        if ($foundElse) {
-                            $elseBlockElements[] = $grandChild;
-                        } else {
-                            $ifBlockElements[] = $grandChild;
-                        }
-                    }
-                    
-                    // Выбираем нужный блок
-                    $selectedElements = $conditionResult ? $ifBlockElements : $elseBlockElements;
-                    
-                    // Компилируем выбранный блок
-                    $ifResult = '';
-                    foreach ($selectedElements as $selectedChild) {
-                        if ($selectedChild instanceof WbElement) {
-                            $ifResult .= $this->processNode($selectedChild, $data);
-                        } elseif ($selectedChild instanceof WbText) {
-                            $ifResult .= $this->compileVariables($selectedChild->getContent(), $data);
-                        }
-                    }
-                    
-                    $result .= $ifResult;
-                    continue;
-                }
-                
-                // Нативная поддержка тега foreach
-                if (strtolower($tagName) === 'foreach') {
-                    // Проверяем глобальное условие if
-                    $globalIfResult = $this->processGlobalIf($child, $data);
-                    if ($globalIfResult !== null) {
-                        $result .= $globalIfResult;
-                        continue;
-                    }
-                    
-                    // Компилируем атрибуты
-                    $attrs = [];
-                    foreach ($child->attrs() as $attrName => $attrValue) {
-                        $attrs[$attrName] = $this->compileVariables($attrValue, $data);
-                    }
-                    
-                    $from = $attrs['from'] ?? '';
-                    $itemName = $attrs['item'] ?? 'item';
-                    $keyName = $attrs['key'] ?? 'key';
-                    
-                    // Получаем данные для итерации (используем getValue напрямую для работы с переданным $data)
-                    $items = $this->getValue($from, $data);
-                    $foreachResult = '';
-                    
-                    if (is_array($items) || $items instanceof \Traversable) {
-                        foreach ($items as $key => $item) {
-                            // Создаем локальный контекст данных для итерации
-                            $localData = $data;
-                            $localData[$itemName] = $item;
-                            $localData[$keyName] = $key;
-                            
-                            // Рекурсивно обрабатываем дочерние узлы с локальным контекстом
-                            $foreachResult .= $this->processNode($child, $localData);
-                        }
-                    }
-                    
-                    $result .= $foreachResult;
-                    continue;
-                }
                 
                 // Проверяем, есть ли обработчик для этого тега
                 if (isset($this->tags[$tagName])) {
