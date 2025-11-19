@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # wbDom - Система шаблонов и DOM-манипуляций для PHP
 
 **wbDom** — это мощная библиотека для работы с HTML шаблонами и DOM-структурами в PHP. Она предоставляет jQuery-подобный API для поиска, модификации и компиляции HTML-шаблонов с поддержкой переменных, условий и кастомных тегов.
@@ -1123,4 +1122,3 @@ git push -u origin master
 - [ ] [Глоссарий](https://docs.gitflic.ru/common/gloss)
 - [ ] [Права доступа ролей](https://docs.gitflic.ru/common/manage_roles)
 - [ ] [Вебхуки](https://docs.gitflic.ru/common/webhook)
->>>>>>> ba246ec (Первый коммит)
