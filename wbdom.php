@@ -258,6 +258,67 @@ class wbDom {
         }
         return $element->hasClass($className);
     }
+
+    /**
+     * Добавляет класс всему текущему DOM (аналог jQuery addClass для документа)
+     * @param string $className - имя класса или несколько классов через пробел
+     * @return $this
+     */
+    public function addClass($className) {
+        $this->getDocument()->addClass($className);
+        return $this;
+    }
+
+    /**
+     * Удаляет класс из всего текущего DOM (аналог jQuery removeClass для документа)
+     * @param string $className
+     * @return $this
+     */
+    public function removeClass($className) {
+        $this->getDocument()->removeClass($className);
+        return $this;
+    }
+
+    /**
+     * Переключает класс на всем текущем DOM (аналог jQuery toggleClass для документа)
+     * @param string $className
+     * @return $this
+     */
+    public function toggleClass($className) {
+        $this->getDocument()->toggleClass($className);
+        return $this;
+    }
+
+    /**
+     * Получает или устанавливает атрибут для корневых элементов документа
+     * Поведение аналогично jQuery attr()
+     *
+     * @param string $name
+     * @param mixed $value
+     * @return mixed|$this
+     */
+    public function attr($name, $value = null) {
+        $document = $this->getDocument();
+        if (!$document) {
+            return func_num_args() === 1 ? null : $this;
+        }
+
+        if (func_num_args() === 1) {
+            $values = $document->attr($name);
+            if (is_array($values)) {
+                if (count($values) === 0) {
+                    return null;
+                }
+                if (count($values) === 1) {
+                    return $values[0];
+                }
+            }
+            return $values;
+        }
+
+        $document->attr($name, $value);
+        return $this;
+    }
     
     /**
      * Проверяет наличие атрибута у элемента
@@ -265,11 +326,8 @@ class wbDom {
      * @param string $attributeName - имя атрибута
      * @return bool
      */
-    public function hasAttribute($element, $attributeName) {
-        if (!$element instanceof WbElement) {
-            return false;
-        }
-        return $element->hasAttribute($attributeName);
+    public function hasAttribute($attributeName) {
+        return  $this->getDocument()->hasAttribute($attributeName);
     }
     
     /**
@@ -321,129 +379,111 @@ class wbDom {
     
     
     /**
-     * Загружает модули тегов из папок modules
-     * Сначала загружает из /modules (приоритет), затем из /engine/modules
+     * Загружает модули тегов из доступных папок modules
+     * Приоритет: путь приложения -> engine -> project root
      */
     private function loadModules() {
-        // Определяем папки для поиска модулей
-        // Используем сохраненный путь к директории wbdom
-        $wbdomDir = self::getWbdomDir(); // /var/www/wbnew/engine/wbdom
-        $engineDir = dirname($wbdomDir); // /var/www/wbnew/engine
-        $projectRoot = dirname($engineDir); // /var/www/wbnew
-        
-        $modulesDirs = [
-            $engineDir . '/modules', // /engine/modules (приоритет)
-            $projectRoot . '/modules' // /modules (fallback, если есть)
-        ];
-        
-        // Сначала собираем все модули из обеих папок
+        $wbdomDir = self::getWbdomDir();
+        $engineDir = dirname($wbdomDir);
+        $projectRoot = dirname($engineDir);
+
+        $modulesDirs = [];
+        $seenDirs = [];
+
+        $addModulesDir = function ($dirPath, $priority) use (&$modulesDirs, &$seenDirs) {
+            if (!$dirPath) {
+                return;
+            }
+            $dirPath = rtrim($dirPath, '/');
+            if ($dirPath === '' || isset($seenDirs[$dirPath]) || !is_dir($dirPath)) {
+                return;
+            }
+            $modulesDirs[] = [
+                'path' => $dirPath,
+                'priority' => $priority
+            ];
+            $seenDirs[$dirPath] = true;
+        };
+
+        $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+        $pathApp = $_ENV['path_app'] ?? '';
+
+        $addModulesDir($pathApp ? rtrim($pathApp, '/') . '/modules' : '', 0);
+        $addModulesDir($documentRoot ? rtrim($documentRoot, '/') . '/modules' : '', 0);
+        $addModulesDir($engineDir . '/modules', 10);
+        $addModulesDir($projectRoot . '/modules', 20);
+
+        if (empty($modulesDirs)) {
+            return;
+        }
+
         $allModules = [];
-        
-        foreach ($modulesDirs as $priority => $modulesDir) {
-            if (!is_dir($modulesDir)) {
+
+        foreach ($modulesDirs as $dirInfo) {
+            $modulesDir = $dirInfo['path'];
+            $priority = $dirInfo['priority'];
+
+            $dirs = @scandir($modulesDir);
+            if ($dirs === false) {
                 continue;
             }
-            
-            // Сканируем папку modules
-            $dirs = scandir($modulesDir);
-            
+
             foreach ($dirs as $dir) {
                 if ($dir === '.' || $dir === '..' || $dir === 'tagBase.php') {
                     continue;
                 }
-                
+
                 $modulePath = $modulesDir . '/' . $dir;
-                
-                // Пропускаем если это не папка
                 if (!is_dir($modulePath)) {
                     continue;
                 }
-                
-                // Проверяем наличие файла с именем папки
+
                 $moduleFile = $modulePath . '/' . $dir . '.php';
-                
-                if (file_exists($moduleFile)) {
-                    // Сохраняем информацию о модуле только если он еще не найден или имеет более высокий приоритет
-                    if (!isset($allModules[$dir]) || $priority < $allModules[$dir]['priority']) {
-                        $allModules[$dir] = [
-                            'file' => $moduleFile,
-                            'priority' => $priority, // 0 = /engine/modules (приоритет), 1 = /modules
-                            'className' => 'tag' . ucfirst($dir)
-                        ];
-                    }
+                if (!file_exists($moduleFile)) {
+                    continue;
+                }
+
+                if (!isset($allModules[$dir]) || $priority < $allModules[$dir]['priority']) {
+                    $allModules[$dir] = [
+                        'file' => $moduleFile,
+                        'priority' => $priority,
+                        'className' => 'tag' . ucfirst($dir)
+                    ];
                 }
             }
         }
-        
-        // Теперь загружаем модули, учитывая приоритет
-        // Сначала загружаем модули из /engine/modules (приоритет 0)
+
+        if (empty($allModules)) {
+            return;
+        }
+
+        uasort($allModules, function ($a, $b) {
+            return $a['priority'] <=> $b['priority'];
+        });
+
         foreach ($allModules as $dir => $moduleInfo) {
-            if ($moduleInfo['priority'] !== 0) {
-                continue; // Пропускаем модули из /modules
-            }
-            
             try {
                 if (!file_exists($moduleInfo['file'])) {
                     continue;
                 }
-                
-                require_once($moduleInfo['file']);
-                
-                // Проверяем, что класс существует и начинается с 'tag'
+
+                require_once $moduleInfo['file'];
+
                 if (!class_exists($moduleInfo['className']) || strpos($moduleInfo['className'], 'tag') !== 0) {
                     continue;
                 }
-                
-                // Создаем экземпляр тега
+
                 $tagInstance = new $moduleInfo['className']($this);
                 $tagName = $tagInstance->getTagName();
-                
-                // Регистрируем тег
-                $this->tags[$tagName] = $tagInstance;
-            } catch (Exception $e) {
-                // Логируем ошибки загрузки модулей
-                error_log("Error loading module {$dir}: " . $e->getMessage());
-            } catch (Throwable $e) {
-                // Логируем все ошибки включая фатальные
-                error_log("Fatal error loading module {$dir}: " . $e->getMessage());
-            }
-        }
-        
-        // Затем загружаем модули из /modules (приоритет 1), если они еще не зарегистрированы
-        foreach ($allModules as $dir => $moduleInfo) {
-            if ($moduleInfo['priority'] !== 1) {
-                continue; // Пропускаем модули из /engine/modules
-            }
-            
-            // Проверяем, не зарегистрирован ли уже тег с таким именем
-            $tagName = $dir; // Имя тега обычно совпадает с именем папки
-            if (isset($this->tags[$tagName])) {
-                continue; // Пропускаем, так как уже зарегистрирован из приоритетной папки
-            }
-            
-            try {
-                if (!file_exists($moduleInfo['file'])) {
+
+                if (isset($this->tags[$tagName])) {
                     continue;
                 }
-                
-                require_once($moduleInfo['file']);
-                
-                // Проверяем, что класс существует и начинается с 'tag'
-                if (!class_exists($moduleInfo['className']) || strpos($moduleInfo['className'], 'tag') !== 0) {
-                    continue;
-                }
-                
-                // Создаем экземпляр тега
-                $tagInstance = new $moduleInfo['className']($this);
-                $tagName = $tagInstance->getTagName();
-                
-                // Регистрируем тег
+
                 $this->tags[$tagName] = $tagInstance;
             } catch (Exception $e) {
-                // Логируем ошибки загрузки модулей
                 error_log("Error loading module {$dir}: " . $e->getMessage());
             } catch (Throwable $e) {
-                // Логируем все ошибки включая фатальные
                 error_log("Fatal error loading module {$dir}: " . $e->getMessage());
             }
         }
@@ -457,7 +497,87 @@ class wbDom {
             $this->localVariables = [];
         }
         $this->localVariables = array_merge($this->localVariables, $data);
+        
+        // Объединяем все данные для поиска значений
+        $variables = $this->variables !== null ? $this->variables : [];
+        $allData = array_merge($this->localVariables, $variables, $data);
+        
+        // Обрабатываем DOM-дерево: ищем теги с атрибутом name и устанавливаем атрибут value из данных
+        $this->processNameAttributes($allData);
+        
         return $this;
+    }
+    
+    /**
+     * Обрабатывает все теги с атрибутом name и устанавливает атрибут value из данных
+     * @param array $data - данные для поиска значений
+     */
+    private function processNameAttributes($data) {
+        $document = $this->getDocument();
+        if (!$document) {
+            return;
+        }
+        
+        // Рекурсивно обрабатываем все элементы
+        $this->processNameAttributesRecursive($document, $data);
+    }
+    
+    /**
+     * Рекурсивно обрабатывает элементы для установки атрибута value из данных
+     * @param WbNode $node - узел для обработки
+     * @param array $data - данные для поиска значений
+     */
+    private function processNameAttributesRecursive($node, $data) {
+        if (!$node) {
+            return;
+        }
+        
+        // Обрабатываем дочерние элементы
+        foreach ($node->getChildren() as $child) {
+            if ($child instanceof WbElement) {
+                $tagName = $child->tag();
+                
+                // Пропускаем кастомные теги - они обрабатываются отдельно в render()
+                if (isset($this->tags[$tagName])) {
+                    // Рекурсивно обрабатываем дочерние элементы кастомного тега
+                    $this->processNameAttributesRecursive($child, $data);
+                    continue;
+                }
+                
+                // Проверяем наличие атрибута name (используем прямой доступ к attributes для получения актуальных значений)
+                $nameAttr = isset($child->attributes['name']) ? $child->attributes['name'] : null;
+                if ($nameAttr !== null && $nameAttr !== '') {
+                    // Компилируем значение атрибута name (может содержать {{переменные}})
+                    $compiledName = $this->compileVariables($nameAttr, $data);
+                    
+                    // Используем скомпилированное имя для поиска, если оно не пустое, иначе используем исходное
+                    $searchName = (!empty($compiledName)) ? $compiledName : $nameAttr;
+                    
+                    // Ищем значение в данных с поддержкой точечной нотации
+                    $value = $this->getValue($searchName, $data);
+                    
+                    // Если значение найдено, устанавливаем атрибут value
+                    // Важно: мы НЕ изменяем атрибут name, только устанавливаем value
+                    if ($value !== null) {
+                        // Преобразуем значение в строку если нужно
+                        if (is_array($value)) {
+                            $value = json_encode($value, JSON_UNESCAPED_UNICODE);
+                        } elseif (is_bool($value)) {
+                            $value = $value ? '1' : '0';
+                        } else {
+                            $value = (string)$value;
+                        }
+                        $child->setAttribute('value', $value);
+                    }
+                }
+                
+                // Рекурсивно обрабатываем дочерние элементы (только если элемент не самозакрывающийся)
+                // Самозакрывающиеся теги (input, img, br и т.д.) не имеют дочерних элементов
+                if (!$child->isSelfClosing) {
+                    $this->processNameAttributesRecursive($child, $data);
+                }
+            }
+        }
     }
     
     /**
@@ -583,10 +703,30 @@ class wbDom {
     }
     
     /**
-     * Возвращает внутреннее содержимое (алиас для html)
+     * Возвращает внутреннее содержимое первого корневого элемента
+     * Если в шаблоне несколько корневых элементов, возвращает результат outer()
      */
     public function inner() {
-        return $this->html();
+        $document = $this->getDocument();
+        $children = $document->getChildren();
+        if (!$children || !count($children)) {
+            return '';
+        }
+
+        $elementChildren = [];
+        foreach ($children as $child) {
+            if ($child instanceof WbElement) {
+                $elementChildren[] = $child;
+            }
+        }
+
+        if (count($elementChildren) !== 1) {
+            // Если несколько корневых элементов или ни одного, возвращаем полный HTML
+            return $this->outer();
+        }
+
+        $data = $this->localVariables !== null ? $this->localVariables : $this->variables;
+        return $this->processNode($elementChildren[0], $data);
     }
     
     /**
@@ -698,7 +838,8 @@ class wbDom {
                     $result .= '<' . $tagName;
                     
                     // Добавляем атрибуты (исключая служебные if/else)
-                    foreach ($child->attrs() as $attrName => $attrValue) {
+                    // Используем прямой доступ к attributes для получения актуальных значений (включая изменения через attr())
+                    foreach ($child->attributes as $attrName => $attrValue) {
                         if (!in_array($attrName, ['if', 'else'])) {
                             // Компилируем переменные в атрибутах
                             $compiledAttrValue = $this->compileVariables($attrValue, $data);
@@ -706,11 +847,12 @@ class wbDom {
                             // Если значение null, false, или равно 'false', не добавляем атрибут
                             if ($compiledAttrValue === null || $compiledAttrValue === false || $compiledAttrValue === 'false') {
                                 // Не добавляем атрибут
-                            } elseif ($compiledAttrValue === 'true' || $compiledAttrValue === true) {
-                                // Добавляем атрибут без значения (только для булевых true)
+                            } elseif (($compiledAttrValue === 'true' || $compiledAttrValue === true) && $attrName !== 'value') {
+                                // Добавляем атрибут без значения (только для булевых true, но не для value)
+                                // Атрибут value всегда должен иметь значение, даже если это 'true'
                                 $result .= ' ' . $attrName;
                             } else {
-                                // Добавляем атрибут со значением (включая '1', '0', '', и любые другие значения)
+                                // Добавляем атрибут со значением (включая '1', '0', '', 'true', и любые другие значения)
                                 $result .= ' ' . $attrName . '="' . htmlspecialchars($compiledAttrValue) . '"';
                             }
                         }
@@ -757,11 +899,33 @@ class wbDom {
             $text = str_replace($matches[0], $replaced, $text);
         }
         
-        // Затем обрабатываем все обычные переменные
+        // Затем обрабатываем все обычные переменные и функции
         $pattern = '/\{\{([^\{\}]+)\}\}/i';
         $text = preg_replace_callback($pattern, function($matches) use ($data) {
             $key = trim($matches[1]);
             
+            // Проверяем, является ли это вызовом функции (например, wbNewId() или func('param', 123))
+            if (preg_match('/^([a-zA-Z_][a-zA-Z0-9_]*)\s*\((.*)\)\s*$/', $key, $funcMatches)) {
+                $functionName = $funcMatches[1];
+                $paramsStr = trim($funcMatches[2]);
+                
+                // Парсим параметры функции
+                $params = $this->parseFunctionParams($paramsStr, $data);
+                
+                // Проверяем, существует ли функция
+                if (function_exists($functionName)) {
+                    $result = call_user_func_array($functionName, $params);
+                    if (is_array($result)) {
+                        $result = json_encode($result, JSON_UNESCAPED_UNICODE);
+                    }
+                    return $result !== null ? $result : '';
+                }
+                
+                // Если функция не найдена, возвращаем пустую строку
+                return '';
+            }
+            
+            // Обычная переменная
             $value = $this->getValue($key, $data);
             if (is_array($value)) {
                 $value = json_encode($value, JSON_UNESCAPED_UNICODE);
@@ -770,6 +934,119 @@ class wbDom {
         }, $text);
         
         return $text;
+    }
+    
+    /**
+     * Парсит параметры функции из строки
+     * Поддерживает: строки в кавычках, числа, переменные, выражения
+     * @param string $paramsStr - строка с параметрами (например: "'text', 123, variable")
+     * @param array $data - данные для вычисления переменных
+     * @return array - массив значений параметров
+     */
+    private function parseFunctionParams($paramsStr, $data) {
+        $params = [];
+        if (empty(trim($paramsStr))) {
+            return $params;
+        }
+        
+        $length = strlen($paramsStr);
+        $pos = 0;
+        $currentParam = '';
+        $inString = false;
+        $stringChar = null;
+        $depth = 0; // Глубина вложенности скобок
+        
+        while ($pos < $length) {
+            $char = $paramsStr[$pos];
+            
+            // Обработка строк в кавычках
+            if (($char === '"' || $char === "'") && ($pos === 0 || $paramsStr[$pos - 1] !== '\\')) {
+                if (!$inString) {
+                    $inString = true;
+                    $stringChar = $char;
+                    $currentParam .= $char;
+                } elseif ($char === $stringChar) {
+                    $inString = false;
+                    $stringChar = null;
+                    $currentParam .= $char;
+                } else {
+                    $currentParam .= $char;
+                }
+            }
+            // Обработка скобок (для вложенных вызовов функций)
+            elseif (!$inString) {
+                if ($char === '(') {
+                    $depth++;
+                    $currentParam .= $char;
+                } elseif ($char === ')') {
+                    $depth--;
+                    $currentParam .= $char;
+                }
+                // Разделитель параметров
+                elseif ($char === ',' && $depth === 0) {
+                    $param = trim($currentParam);
+                    if ($param !== '') {
+                        $params[] = $this->parseParamValue($param, $data);
+                    }
+                    $currentParam = '';
+                } else {
+                    $currentParam .= $char;
+                }
+            } else {
+                $currentParam .= $char;
+            }
+            
+            $pos++;
+        }
+        
+        // Добавляем последний параметр
+        $param = trim($currentParam);
+        if ($param !== '') {
+            $params[] = $this->parseParamValue($param, $data);
+        }
+        
+        return $params;
+    }
+    
+    /**
+     * Парсит значение одного параметра
+     * @param string $param - строка параметра
+     * @param array $data - данные для вычисления переменных
+     * @return mixed - значение параметра
+     */
+    private function parseParamValue($param, $data) {
+        $param = trim($param);
+        
+        // Строка в одинарных кавычках
+        if (preg_match("/^'(.*)'$/", $param, $matches)) {
+            return str_replace("\\'", "'", $matches[1]);
+        }
+        
+        // Строка в двойных кавычках
+        if (preg_match('/^"(.*)"$/', $param, $matches)) {
+            return str_replace('\\"', '"', $matches[1]);
+        }
+        
+        // Число (целое или с плавающей точкой)
+        if (is_numeric($param)) {
+            return strpos($param, '.') !== false ? (float)$param : (int)$param;
+        }
+        
+        // Булево значение
+        if (strtolower($param) === 'true') {
+            return true;
+        }
+        if (strtolower($param) === 'false') {
+            return false;
+        }
+        
+        // null
+        if (strtolower($param) === 'null') {
+            return null;
+        }
+        
+        // Выражение или переменная - вычисляем через evaluateExpression
+        return $this->evaluateExpression($param, $data);
     }
     
     /**
@@ -895,13 +1172,21 @@ class wbDom {
      * Публичный метод getValue для доступа из модулей
      */
     public function getValuePublic($key, $data) {
-        return $this->getValue($key, $this->variables);
+        $value = $this->getValue($key, $data);
+        if ($value === null) {
+            $value = $this->getValue($key, $this->variables);
+        }
+        return $value;
     }
     
     /**
      * Вычисляет выражение (математическое или строковое)
      * Поддерживает: переменные, числа, строки, операторы +, -, *, /, %, .
      */
+    public function evaluateExpressionPublic($expression, $data = []) {
+        return $this->evaluateExpression($expression, $data);
+    }
+
     private function evaluateExpression($expression, $data) {
         $expression = trim($expression);
         
@@ -930,7 +1215,10 @@ class wbDom {
         }
         
         // Иначе это переменная - получаем её значение
-        $value = $this->getValue($expression, $this->variables);
+            $value = $this->getValue($expression, $data);
+            if ($value === null) {
+                $value = $this->getValue($expression, $this->variables);
+            }
         return $value !== null ? $value : $expression;
     }
     
@@ -939,9 +1227,12 @@ class wbDom {
      */
     private function evaluateMathExpression($expression, $data) {
         // Заменяем переменные на их значения
-        $expression = preg_replace_callback('/\b([a-zA-Z_][a-zA-Z0-9_\.]*)\b/', function($matches) {
+        $expression = preg_replace_callback('/\b([a-zA-Z_][a-zA-Z0-9_\.]*)\b/', function($matches) use ($data) {
             $varName = $matches[1];
-            $value = $this->getValue($varName, $this->variables);
+            $value = $this->getValue($varName, $data);
+            if ($value === null) {
+                $value = $this->getValue($varName, $this->variables);
+            }
             return $value !== null ? $value : '0';
         }, $expression);
         
@@ -1019,16 +1310,23 @@ class wbDom {
         }
         
         $condition = $attributes['if'];
+        $isVariableTag = strtolower($element->tag()) === 'variable';
+        $variableHasApi = $isVariableTag && isset($attributes['api']);
         // Используем $data вместо $this->variables для поддержки локальных переменных
         $conditionResult = $this->evaluateCondition($condition, $data);
         
         if (!$conditionResult) {
+            if ($isVariableTag && $variableHasApi && isset($attributes['else'])) {
+                $fallbackApi = $this->compileContent($attributes['else'], $data);
+                $element->setAttribute('api', $fallbackApi);
+                return null;
+            }
             // Условие false - проверяем есть ли else
             if (isset($attributes['else'])) {
                 $elseValue = $this->compileContent($attributes['else'], $data);
                 
                 // Для тега variable обрабатываем else по-особому
-                if (strtolower($element->tag()) === 'variable') {
+                if ($isVariableTag) {
                     $this->processVariableElse($element, $elseValue, $data);
                     return ''; // variable не выводит контент
                 }
@@ -1044,7 +1342,7 @@ class wbDom {
                     $elseContent = $this->processNode($child, $data);
                     
                     // Для тега variable обрабатываем else по-особому
-                    if (strtolower($element->tag()) === 'variable') {
+                    if ($isVariableTag) {
                         $this->processVariableElse($element, $elseContent, $data);
                         return ''; // variable не выводит контент
                     }
@@ -1056,10 +1354,13 @@ class wbDom {
             // Нет else - тег не рендерится
             return '';
         } else {
-            // Условие true - для тега variable устанавливаем обычные значения
-            if (strtolower($element->tag()) === 'variable') {
+            // Условие true - для тега variable с API передаем обработку самому тегу
+            if ($isVariableTag) {
+                if ($variableHasApi) {
+                    return null; // Пусть tagVariable сам обработает API-вариант
+                }
                 $this->processVariableTrue($element, $data);
-                return ''; // variable не выводит контент
+                return ''; // variable без API не выводит контент
             }
             // Для других тегов продолжаем обычную обработку
             return null;

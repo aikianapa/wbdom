@@ -6,7 +6,7 @@ class tagInclude extends tagBase
 
     public function render($element, $data)
     {
-        $this->app = &$element->app;
+        $this->app = $this->app ?? $this->dom->app ?? null;
         $conditionalResult = $this->processGlobalIf($element, $data);
         if ($conditionalResult !== null) {
             if ($element->wbdom()) {
@@ -28,11 +28,19 @@ class tagInclude extends tagBase
     private function renderInclude(array $attributes, array $context)
     {
         $tpl = $attributes['tpl'] ?? '';
+        $form = $attributes['form'] ?? '';
         $module = $attributes['mod'] ?? $attributes['module'] ?? '';
         $source = $attributes['src'] ?? '';
 
         if ($tpl !== '') {
             $rendered = $this->renderFromTpl($tpl, $attributes, $context);
+            if ($rendered !== null) {
+                return $rendered;
+            }
+        }
+
+        if ($form !== '') {
+            $rendered = $this->renderFromForm($form, $attributes, $context);
             if ($rendered !== null) {
                 return $rendered;
             }
@@ -80,6 +88,68 @@ class tagInclude extends tagBase
         $file = $this->resolvePath($tpl);
         if ($file) {
             return $this->renderFile($file, $attributes, $context);
+        }
+
+        return null;
+    }
+
+    private function renderFromForm(string $form, array $attributes, array $context)
+    {
+        $form = trim($form);
+        $app = $this->app;
+        if ($form === '' || !$app) {
+            return null;
+        }
+
+        $mode = $attributes['mode'] ?? null;
+
+        // Поддержка формата /pages/dashboard
+        if ($form[0] === '/') {
+            $form = ltrim($form, '/');
+            $parts = explode('/', $form, 2);
+            $formName = $parts[0];
+            $mode = $mode ?? ($parts[1] ?? 'list');
+            $form = $formName;
+        } else {
+            $mode = $mode ?? 'list';
+        }
+
+        // Пробуем использовать getForm если доступен
+        if (method_exists($app, 'getForm')) {
+            $formDom = $app->getForm($form, $mode);
+            if ($formDom) {
+                $formDom->app = $app;
+                $formDom->variables = $this->dom->variables;
+                $formDom->fetch($this->buildPayload($attributes, $context));
+                return $formDom->outer();
+            }
+        }
+
+        // Fallback: ищем файл формы вручную
+        $appPath = rtrim($app->vars('_route.path_app') ?? '', '/');
+        $enginePath = rtrim($app->vars('_route.path_engine') ?? '', '/');
+        
+        $formname = $form;
+        if ($form === '_settings') {
+            $formname = substr($form, 1);
+        }
+
+        $modename = $mode;
+        if (!in_array(strtolower(substr($modename, -4)), ['.php', '.ini', '.htm', '.tpl'])) {
+            $modename = $modename . '.php';
+        }
+
+        $candidates = [
+            $appPath . '/forms/' . $form . '/' . $formname . '_' . $modename,
+            $appPath . '/forms/' . $form . '/' . $modename,
+            $enginePath . '/forms/' . $form . '/' . $formname . '_' . $modename,
+            $enginePath . '/forms/' . $form . '/' . $modename,
+        ];
+
+        foreach ($candidates as $file) {
+            if ($file && is_file($file)) {
+                return $this->renderFile($file, $attributes, $context);
+            }
         }
 
         return null;
@@ -153,8 +223,8 @@ class tagInclude extends tagBase
         $parts = explode('/', $module, 2);
         $moduleName = $parts[0];
         $relative = $parts[1] ?? '';
-        $appPath = rtrim($this->app->route['path_app'] ?? '', '/');
-        $enginePath = rtrim($this->app->route['path_engine'] ?? '', '/');
+        $appPath = rtrim($this->app->vars('_route.path_app') ?? '', '/');
+        $enginePath = rtrim($this->app->vars('_route.path_engine') ?? '', '/');
         $candidates = [];
 
         if ($appPath) {

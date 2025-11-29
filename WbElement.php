@@ -596,22 +596,32 @@ class WbElement extends WbNode {
      * Проверяет наличие класса (аналог jQuery hasClass)
      */
     public function hasClass($className) {
-        $classAttr = $this->attr('class') ?: '';
-        $classes = explode(' ', $classAttr);
-        return in_array($className, $classes);
+        $classes = $this->parseClassList($this->attr('class'));
+        return in_array($className, $classes, true);
+    }
+
+    private function parseClassList($value) {
+        $value = trim((string)$value);
+        if ($value === '') {
+            return [];
+        }
+        return preg_split('/\s+/', $value);
     }
     
     /**
      * Добавляет класс (аналог jQuery addClass)
      */
     public function addClass($className) {
-        $classAttr = $this->attr('class') ?: '';
-        $classes = array_filter(explode(' ', $classAttr));
+        $classes = $this->parseClassList($this->attr('class'));
+        $newClasses = $this->parseClassList($className);
         
-        if (!in_array($className, $classes)) {
-            $classes[] = $className;
-            $this->setAttribute('class', implode(' ', $classes));
+        foreach ($newClasses as $cls) {
+            if (!in_array($cls, $classes, true)) {
+                $classes[] = $cls;
+            }
         }
+        
+        $this->setAttribute('class', implode(' ', $classes));
         
         return $this;
     }
@@ -620,12 +630,16 @@ class WbElement extends WbNode {
      * Удаляет класс (аналог jQuery removeClass)
      */
     public function removeClass($className) {
-        $classAttr = $this->attr('class') ?: '';
-        $classes = array_filter(explode(' ', $classAttr));
+        $classes = $this->parseClassList($this->attr('class'));
+        $removeClasses = $this->parseClassList($className);
         
-        $classes = array_filter($classes, function($cls) use ($className) {
-            return $cls !== $className;
-        });
+        if (empty($removeClasses)) {
+            return $this;
+        }
+        
+        $classes = array_values(array_filter($classes, function($cls) use ($removeClasses) {
+            return !in_array($cls, $removeClasses, true);
+        }));
         
         $this->setAttribute('class', implode(' ', $classes));
         return $this;

@@ -60,6 +60,10 @@ class DomTest {
         // Тесты получения значений
         $this->testHtmlGetter();
         $this->testTextGetter();
+        
+        // Тесты изменения атрибутов через find() и attr()
+        $this->testAttrChangesReflectedInHtml();
+        $this->testAttrChangesWithFetch();
 
         // Вывод результатов
         $this->printResults();
@@ -826,6 +830,73 @@ class DomTest {
             $this->assert(strpos($nestedText, 'текстом') !== false, 'text() извлекает текст из глубоко вложенных элементов');
             $this->assert(strpos($nestedText, '<') === false, 'text() не содержит HTML тегов');
         }
+    }
+
+    // ========== Тесты изменения атрибутов ==========
+
+    private function testAttrChangesReflectedInHtml() {
+        // Тест: изменения атрибутов через attr() должны отображаться в html()
+        $html = '<div><input type="text" name="oldName" value="oldValue"></div>';
+        $dom = new wbDom($html);
+        
+        // Находим элемент через find()
+        $input = $dom->find('input[name]');
+        
+        // Изменяем атрибуты
+        $input->attr('name', 'newName');
+        $input->attr('value', 'newValue');
+        $input->attr('id', 'testInput');
+        
+        // Получаем HTML и проверяем, что изменения отражены
+        $result = $dom->html();
+        
+        $this->assert(strpos($result, 'name="newName"') !== false, 'Изменение атрибута name через attr() отображается в html()');
+        $this->assert(strpos($result, 'value="newValue"') !== false, 'Изменение атрибута value через attr() отображается в html()');
+        $this->assert(strpos($result, 'id="testInput"') !== false, 'Добавление нового атрибута через attr() отображается в html()');
+        $this->assert(strpos($result, 'name="oldName"') === false, 'Старое значение атрибута name не присутствует в html()');
+        $this->assert(strpos($result, 'value="oldValue"') === false, 'Старое значение атрибута value не присутствует в html()');
+        
+        // Дополнительная проверка: проверяем, что изменения видны и через outer()
+        $outerResult = $dom->outer();
+        $this->assert(strpos($outerResult, 'name="newName"') !== false, 'Изменения видны через outer()');
+    }
+
+    private function testAttrChangesWithFetch() {
+        // Тест: изменения атрибутов должны сохраняться после вызова fetch()
+        $html = '<div><input type="hidden" name="testField"></div>';
+        $dom = new wbDom($html);
+        
+        // Находим элемент
+        $input = $dom->find('input[name]');
+        
+        // Изменяем атрибут name
+        $input->attr('name', 'active');
+        
+        // Вызываем fetch() с данными
+        $data = ['active' => 'true'];
+        $dom->fetch($data);
+        
+        // Проверяем, что изменения name сохранились, и value установлен из данных
+        $result = $dom->html();
+        
+        $this->assert(strpos($result, 'name="active"') !== false, 'Изменение атрибута name сохраняется после fetch()');
+        $this->assert(strpos($result, 'value="true"') !== false, 'fetch() устанавливает value из данных');
+        $this->assert(strpos($result, 'name="testField"') === false, 'Старое значение name не присутствует');
+        
+        // Тест с самозакрывающимся тегом input
+        $html2 = '<form><input type="text" name="username"></form>';
+        $dom2 = new wbDom($html2);
+        $input2 = $dom2->find('input[name]');
+        $input2->attr('name', 'email');
+        $input2->attr('placeholder', 'Enter email');
+        
+        $data2 = ['email' => 'test@example.com'];
+        $dom2->fetch($data2);
+        
+        $result2 = $dom2->html();
+        $this->assert(strpos($result2, 'name="email"') !== false, 'Изменения в самозакрывающемся теге input сохраняются');
+        $this->assert(strpos($result2, 'placeholder="Enter email"') !== false, 'Новые атрибуты в input сохраняются');
+        $this->assert(strpos($result2, 'value="test@example.com"') !== false, 'fetch() устанавливает value для измененного name');
     }
 }
 

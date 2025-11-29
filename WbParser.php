@@ -18,6 +18,12 @@ class WbParser {
     private $pos = 0;
     private $length = 0;
     
+    // Список стандартных самозакрывающихся тегов HTML
+    private static $selfClosingTags = [
+        'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+        'link', 'meta', 'param', 'source', 'track', 'wbr'
+    ];
+    
     /**
      * Парсит HTML-строку и возвращает WbDocument
      */
@@ -116,9 +122,13 @@ class WbParser {
         $this->parseAttributes($element);
         
         // Проверяем на самозакрывающийся тег
+        // Либо явно указан '/' перед '>', либо это стандартный самозакрывающийся тег HTML
         if ($this->pos < $this->length && $this->html[$this->pos] === '/') {
             $element->isSelfClosing = true;
             $this->pos++; // Пропускаем '/'
+        } elseif (in_array(strtolower($tagName), self::$selfClosingTags)) {
+            // Стандартные самозакрывающиеся теги HTML (input, img, br и т.д.)
+            $element->isSelfClosing = true;
         }
         
         // Пропускаем '>'
